@@ -2,7 +2,7 @@ name: astrbot_plugin_sdjk_void
 display_name: Warframe SDJKBOT · 虚空
 short_desc: Warframe 时效与裂隙、市场查价、遗物掉落、紫卡分析、配卡与伤害计算。虚空控制台、3D 指令星图和 WebChat 交互视图
 desc: Warframe SDJKBOT · 虚空 · 面向国际服的聊天助手，共 **66 个主指令**。查时效、裂隙、仲裁和周商店，找遗物与掉落，比市场行情，分析紫卡、识别配卡截图、计算伤害。虚空运维面板提供 3D 指令星图和快捷轮盘。在 WebChat 筛选卖家、试算配装和管理缺件。发送「帮助」或
-  wfhelp 开始。默认自动同步 bot-data 社区快照。扩展更新和订阅推送默认关闭，QQ 官方机器人仅被动回复。伤害计算和配卡推荐需连接独立引擎，识卡需配置图片识别。
+  wfhelp 开始。默认自动同步 bot-data 社区快照。扩展更新和订阅推送默认关闭。QQ 官方机器人支持在获授权的群里发送订阅通知和早报。伤害计算和配卡推荐需连接独立引擎，识卡需配置图片识别。
 version: v1.6.0
 author: skyti1437
 repo: https://github.com/skyti1437/Warframe-SDJK-Void

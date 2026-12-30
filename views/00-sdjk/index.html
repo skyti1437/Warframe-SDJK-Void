@@ -2892,7 +2892,7 @@ html.hasDial{overflow:hidden}
     <div class="ptitle"><h3>蹲订阅</h3><span class="hint" id="subsSummary"></span><span class="ext"></span>
       <input type="text" id="subsFilter" class="subsFilter" placeholder="筛选：群 / 事件 / 条件 / 订阅人" aria-label="筛选订阅" hidden />
       <span class="hint" data-raw id="labPrivacy"></span></div>
-    <div class="hint" style="margin-bottom:8px" data-i18n-text="panel.compact.subscriptions">使用临时代号，隐藏自定义筛选词。关闭推送会保留订阅。QQ 官方机器人仅被动回复。</div>
+    <div class="hint" style="margin-bottom:8px" data-i18n-text="panel.compact.subscriptions">使用临时代号，隐藏自定义筛选词。关闭推送会保留订阅。QQ 群收不到通知时，请群主检查机器人主动发言权限。</div>
     <div id="subs"></div>
   </section>
 </section>
@@ -6405,7 +6405,7 @@ const labUI = (() => {
     ["panel.compact.community", "显示各社区快照的最近检查结果。插件重启后重新记录。", "Latest check for each community snapshot. Records reset when the plugin restarts.", "顯示各社群快照的最近檢查結果。外掛重新啟動後重新記錄。"],
     ["panel.compact.ledger", "显示插件正在使用的数据，以及需要处理的文件。", "Shows data in use and files that need attention.", "顯示外掛正在使用的資料，以及需要處理的檔案。"],
     ["panel.compact.registry", "标为「不按时间判」的表只在上游变化时重建。", "Tables without a time limit are rebuilt when upstream data changes.", "標為「不按時間判定」的表只在上游變更時重建。"],
-    ["panel.compact.subscriptions", "使用临时代号，隐藏自定义筛选词。关闭推送会保留订阅。QQ 官方机器人仅被动回复。", "Temporary aliases only. Free-text filters are hidden. Turning off push keeps subscriptions. QQ official supports replies only.", "使用臨時代號，隱藏自訂篩選詞。關閉推送會保留訂閱。QQ 官方機器人僅被動回覆。"],
+    ["panel.compact.subscriptions", "使用临时代号，隐藏自定义筛选词。关闭推送会保留订阅。QQ 群收不到通知时，请群主检查机器人主动发言权限。", "Temporary aliases only. Free-text filters are hidden. Turning off push keeps subscriptions. If alerts do not arrive in a QQ group, ask the owner to check the bot’s permission to initiate messages.", "使用臨時代號，隱藏自訂篩選詞。關閉推送會保留訂閱。QQ 群組未收到通知時，請群主檢查機器人主動發言權限。"],
     ["panel.compact.stats", "耗时不含发送。P50、P95 为估算值；含旧记录时平均耗时留空。失败率含接口和内部错误。", "Times exclude sending. P50 and P95 are estimates. Averages are blank when older logs are included. Failures include API and internal errors.", "耗時不含傳送。P50、P95 為估算值；包含舊紀錄時平均耗時留空。失敗率包含介面和內部錯誤。"],
     ["panel.compact.settings", "与 AstrBot 的插件配置共用。标「需重载」的设置在重载后生效。", "Shares settings with the AstrBot plugin configuration. Reload to apply settings marked Reload required.", "與 AstrBot 的外掛設定共用。標為「需重新載入」的設定會在重新載入後生效。"],
     ["panel.compact.appearance", "保存后立即用于新卡片。", "Saved changes apply immediately to new cards.", "儲存後立即套用到新卡片。"],
@@ -6480,8 +6480,8 @@ const labUI = (() => {
       "Requires snapshot sync. Also checks Wiki revisions, updates market rankings and warms item lists. Uses more bandwidth. Notifications and resource downloads have separate controls. Reload after saving.",
       "需同時開啟社群快照同步。額外檢查 Wiki 修訂、更新市場排行榜及預先載入物品清單，網路流量較大。推播與資源自動下載分開控制。儲存後重新載入。"],
     ["lab_push_enabled","Enable authorized notifications","啟用已授權的訂閱推播",
-      "Reload to enable. Turning this off stops delivery immediately and retains subscriptions. Only authorized chats receive messages. Notifications check the data they need. QQ official stays reply-only.",
-      "開啟後需重新載入，關閉後立即停止發送並保留訂閱。僅向已授權的會話發送。推播會按需檢查相關資料。QQ 官方機器人僅被動回覆。"],
+      "Reload to enable. Turning this off stops delivery immediately and retains subscriptions. Only authorized chats receive messages. Notifications check the data they need. For official QQ bots, the group owner must also allow the bot to initiate messages.",
+      "開啟後需重新載入，關閉後立即停止發送並保留訂閱。僅向已授權的會話發送。推播會按需檢查相關資料。QQ 群組還需要群主允許機器人主動發言。"],
     ["prefer_cards","Prefer expedition cards","優先傳送遠征卡片",
       "Follow the output settings. When off, default to text for plans. Use -t for an image.",
       "開啟後沿用輸出設定。關閉時預設傳送文字，仍可用 -t 指定圖片。"],
@@ -6495,6 +6495,11 @@ const labUI = (() => {
     catalog.set("field."+key+".label", {en,tc});
     catalog.set("field."+key+".hint", {en:help,tc:twHelp});
   }
+  catalog.set("push.qq_waiting", {
+    zh:"请先在目标 QQ 群 @机器人 发一次「帮助」，让机器人识别群聊后恢复推送。",
+    en:"Mention the bot and send wfhelp in the target QQ group to resume notifications.",
+    tc:"請先在目標 QQ 群組 @機器人 傳送一次「幫助」，讓機器人辨識群組後恢復推播。"
+  });
   catalog.set("push.replies_only", {
     zh:"当前通道仅支持被动回复，不能主动推送。",
     en:"This channel supports replies only.",
@@ -8487,6 +8492,7 @@ const { renderPush, armed, subsQuery, renderSubs } = (() => {
     }
     $("subs").replaceChildren(...shown.map((g) => {
       const restriction = g.push_block === "push.disabled" ? labUI.T("插件推送已关闭","Notifications off","外掛推播已關閉")
+        : g.push_block === "push.qq_waiting" ? labUI.T("在 QQ 群 @机器人 发帮助","Mention the bot with wfhelp in the QQ group","在 QQ 群組 @機器人 傳送幫助")
         : g.push_block === "push.reload" ? labUI.T("重载后启用","Reload to enable","重新載入後啟用")
         : labUI.T("仅被动回复","Replies only","僅被動回覆");
       const tog = g.push === null || (!g.push && !g.can_push) ? null : el("button", { class: "sm" + (g.push ? "" : " primary") }, g.push ? "关闭本群推送" : "开启本群推送");

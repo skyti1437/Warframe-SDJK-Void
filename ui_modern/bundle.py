@@ -180,17 +180,7 @@ class Bundle(BaseViews):
         host.lab_commands = ()
         host._lab_can_push = lambda origin: self.allow_push(host, origin)
 
-    def push_restriction(self, host, umo: str) -> str | None:
-        # 先判断实际通道，避免让仅能被动回复的用户去开启无效的开关。
-        if host._platform_name_of(umo) not in {
-            "aiocqhttp",
-            "discord",
-            "kook",
-            "slack",
-            "telegram",
-            "webchat",
-        }:
-            return "push.replies_only"
+    def notification_pause(self, host) -> str | None:
         if not host.lab_push_enabled:
             if host.cfg.get("lab_push_enabled") is True:
                 return "push.reload"
