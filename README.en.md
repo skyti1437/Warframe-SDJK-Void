@@ -113,7 +113,7 @@ Use Python 3.10+ and AstrBot `>=4.30.0,<5`. These steps install the standalone V
 2. Install the **plugin ZIP** through AstrBot. For manual installation, put `metadata.yaml` directly inside `data/plugins/astrbot_plugin_sdjk_void/` and run `python -m pip install -r requirements.txt` in the host's Python environment from that directory.
 3. Reload, send `wfhelp -en` and `timers -w -en`, then check the timestamps in the admin panel under **Data → Data sources**. Repeat a familiar command after upgrading. To roll back, disable the plugin, restore the matching version and backup, then enable it again.
 
-New installs start with the Void layout. Upgrades keep the chosen layout, palettes and subscriptions. Scheduled updates, subscription delivery, live lookups in expeditions and automatic asset downloads all start off. Missing and expired shop data can still be fetched on demand.
+New installs use the Void layout and sync [bot-data snapshots](https://github.com/skyti1437/Warframe-SDJK-Bot/tree/bot-data) by default. Upgrades preserve your layout, palettes, subscriptions and any opt-out from scheduled sync. Extended updates, notifications, live expedition lookups and automatic resource downloads start off.
 
 ## Languages, fonts and Wiki descriptions
 
@@ -163,7 +163,11 @@ Void supports the fissure watch, build comparison, query board, player tools, co
 
 ## Background activity and privacy
 
-Scheduled game data updates and delivery to authorized chats have separate switches. Reload after enabling either. Turning delivery off stops it immediately and preserves saved subscriptions. Official QQ bots in this edition only reply to incoming messages, including in webhook mode. Queries keep working. These bots cannot create or renew subscriptions, send saved alerts, or deliver daily briefings.
+The plugin checks five community snapshots in the background at startup. Tenet and Coda share one file. Acrithis and Natahgasa each have a weekly list, and the remaining two files contain Arbitration ratings and Baro visit history. Rotation checks run every 30 minutes and static checks every three hours. Natahgasa prices are rechecked about every six hours even during the same week. Failed checks preserve cached data and freshness warnings.
+
+Under **Settings → Data sources**, **Sync community snapshots** is on by default. If you turn it off, queries still fetch missing or expired rotations on demand. **Extended updates and market rankings** requires sync and adds Wiki revision checks, market ranking updates and item list warmup. Fissures and world cycles use live world state. Individual orders and trends are queried on demand.
+
+Snapshot sync and notification delivery have separate switches. Reload after changing the update settings or enabling notifications. Turning delivery off stops it immediately and preserves saved subscriptions. Official QQ bots in this edition only reply to incoming messages, including in webhook mode. Queries keep working. These bots cannot create or renew subscriptions, send saved alerts, or deliver daily briefings.
 
 1. If notifications are off, an administrator can enable authorized notifications and reload the plugin. If the panel says “Reload to enable”, the setting is already saved.
 2. In a supported group, an administrator must also enable group notifications. The platform must permit delivery.

@@ -49,9 +49,38 @@ class AlignmentHistory:
         self._records.clear()
 
 
+async def _sync_snapshots(host):
+    """Start only the shared snapshot readers. Their normal periodic checks handle retries."""
+    host._note_background("community", "running")
+    readers = (host._refresh_from_community, host._refresh_static_community)
+    try:
+        results = await asyncio.gather(
+            *(asyncio.wait_for(reader(), timeout=90) for reader in readers),
+            return_exceptions=True,
+        )
+    except asyncio.CancelledError:
+        host._note_background("community", "cancelled")
+        raise
+    combined = {}
+    for label, result in zip(("轮换", "评级与历史"), results):
+        if isinstance(result, dict) and result:
+            combined.update(result)
+        else:
+            combined[label] = "failed"
+    host._note_background("community", *host._refresh_outcome(combined))
+    await host._community_autoloop()
+
+
 class Console(ThemeRoutes, SkinPanel):
-    extra_settings = {"数据源": ("lab_background",), "推送": ("lab_push_enabled",)}
-    reload_keys = SkinPanel.reload_keys | {"lab_background", "lab_push_enabled"}
+    extra_settings = {
+        "数据源": ("lab_background", "lab_extended_updates"),
+        "推送": ("lab_push_enabled",),
+    }
+    reload_keys = SkinPanel.reload_keys | {
+        "lab_background",
+        "lab_extended_updates",
+        "lab_push_enabled",
+    }
 
     async def settings_save(self):
         result = await super().settings_save()
@@ -139,7 +168,9 @@ class Bundle(BaseViews):
         for key in ("enable_prices", "enable_fissures", "prefer_cards"):
             host.cfg.setdefault(key, PROFILE.defaults[key])
         host.alignment_history = AlignmentHistory(host.cfg)
-        host.lab_background = host.cfg.get("lab_background", False) is True
+        # Preserve an existing opt-out. Heavy jobs and delivery always require explicit opt-in.
+        host.lab_background = host.cfg.get("lab_background", True) is True
+        host.lab_extended_updates = host.cfg.get("lab_extended_updates", False) is True
         # 旧后台开关不再授予发消息的权限。缺失或类型异常一律按未授权处理。
         host.lab_push_enabled = host.cfg.get("lab_push_enabled", False) is True
         host.renderer.lab_card_layout = host.skin_library.active()
@@ -168,7 +199,14 @@ class Bundle(BaseViews):
 
     async def start(self, host):
         host.expedition_service = await expedition.attach(host)
-        return BackgroundPolicy(data=host.lab_background, push=host.lab_push_enabled)
+        extended = host.lab_background and host.lab_extended_updates
+        if host.lab_background and not extended:
+            # The standard termination path cancels and joins this task before closing the client.
+            current = getattr(host, "_community_task", None)
+            if current is None or current.done():
+                host._community_task = asyncio.create_task(_sync_snapshots(host))
+                host._community_task.add_done_callback(host._log_task_death("snapshot_sync"))
+        return BackgroundPolicy(data=extended, push=host.lab_push_enabled)
 
     async def open(self, host, event, reply, parsed):
         watch = getattr(host, "_fissure_watch", None)

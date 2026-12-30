@@ -13,7 +13,7 @@
 - Preview Void, Atlas, Prism or the compact layout. Each has its own palette. Share styles as JSON or ZIP. Uploaded backgrounds and clan badges stay on the local installation.
 - Use `today 40m` for a timed plan. Group plans use public information by default. Adding `mine` shares the selected personal goals in that conversation.
 - Natahgasa, Acrithis, Tenet and Coda now refresh missing or expired data on demand. Unchanged data retains its timestamp. Fixed a missed notification when a partial rotation failure recovered.
-- **Upgrading**　Scheduled updates and subscription delivery have separate switches. Both default to off on new installs. Existing subscriptions are kept. Enable delivery explicitly and reload if needed. Void only replies to incoming messages on official QQ bots.
+- **Upgrading**　New installs sync bot-data snapshots by default and preserve existing opt-outs. Extended updates and notifications are separate and start off. Existing subscriptions are kept. Enable delivery explicitly and reload if needed. Void only replies to incoming messages on official QQ bots.
 - Fixed daily briefings attempting delivery on reply-only QQ channels. Chat and fissure cards explain when notifications are off or a reload is pending. The dashboard offers only the actions available to each chat.
 - Shops, weapon rotations and expiring events in the digest now show a single countdown. Snapshot dates and rotation intervals remain visible.
 - Simplified Chinese results now show translated names once. The interactive query card still accepts English weapon and synthesis target names. Short open-world timers retain seconds. Traditional Chinese lookups show identical translations once while retaining distinct meanings.

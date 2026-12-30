@@ -3596,8 +3596,8 @@ const labUI = (() => {
     write("navCollapse", T("收起","Close","收起"));
     if (!lab) return;
     const n = rows.length, active = n - rows.filter(r => disabled.has(r.key)).length;
-    write("labMode", lab.scheduled ? T("定时任务已开","Scheduled tasks on","排程已開啟")
-      : T("虚空版 · 自动任务暂停","Void · schedules paused","虛空版 · 排程暫停"));
+    write("labMode", lab.scheduled ? T("社区快照自动同步","Snapshot sync on","社群快照自動同步")
+      : T("自动同步已关闭","Snapshot sync off","自動同步已關閉"));
     write("labTitle",T("指令与运行概况","Command center","指令與執行概況"));
     write("labSub",T("已启用 "+active+" / "+n+" 条指令，发送「帮助」查看用法。",
       active+" / "+n+" commands enabled. Try wfhelp.",
@@ -6473,9 +6473,12 @@ const labUI = (() => {
     ["lab_card_layout","Command card layout","指令卡排版",
       "Atlas adapts clocks, prices, tables and help to content. Classic keeps the compact layout. Void uses category emblems and aligned time columns. Prism separates factions and groups long fissure lists by era. New installs use Void. Existing layouts are preserved.",
       "星圖會依內容重新排列倒數、報價、表格與說明。經典沿用緊湊排版。虛空加入分類徽記與對齊時間欄。分色標示派系，長裂隙依紀元分組。新安裝預設使用虛空，保留既有設定。"],
-    ["lab_background","Update game data on a schedule","定時更新遊戲資料",
-      "Reload to apply. Updates vendors, rotations and rankings without enabling notifications. Queries still retrieve missing or expired rotation snapshots on demand.",
-      "重新載入後生效。更新商店、輪換及排行榜，不啟用訂閱推播。查詢時仍會按需取得缺少或已過期的輪換快照。"],
+    ["lab_background","Sync community snapshots","自動同步社群快照",
+      "On by default. Check bot-data or your mirror for weapon bonuses, weekly shops, Arbitration ratings and Baro history on startup and periodically. Queries still check expired rotations when disabled. Reload after saving.",
+      "預設開啟。啟動時從 bot-data 或指定鏡像檢查武器加成、每週商店、仲裁評級和奸商歷史，之後定期複查。關閉時仍可依需要查詢輪換。儲存後重新載入。"],
+    ["lab_extended_updates","Extended updates and market rankings","擴充更新與市場排行榜",
+      "Requires snapshot sync. Also checks Wiki revisions, updates market rankings and warms item lists. Uses more bandwidth. Notifications and resource downloads have separate controls. Reload after saving.",
+      "需同時開啟社群快照同步。額外檢查 Wiki 修訂、更新市場排行榜及預先載入物品清單，網路流量較大。推播與資源自動下載分開控制。儲存後重新載入。"],
     ["lab_push_enabled","Enable authorized notifications","啟用已授權的訂閱推播",
       "Reload to enable. Turning this off stops delivery immediately and retains subscriptions. Only authorized chats receive messages. Notifications check the data they need. QQ official stays reply-only.",
       "開啟後需重新載入，關閉後立即停止發送並保留訂閱。僅向已授權的會話發送。推播會按需檢查相關資料。QQ 官方機器人僅被動回覆。"],

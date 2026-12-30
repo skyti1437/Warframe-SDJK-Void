@@ -1,9 +1,15 @@
 {
   "lab_background": {
     "type": "bool",
-    "description": "定时更新游戏数据",
+    "description": "自动同步社区快照",
+    "default": true,
+    "hint": "默认开启。启动时从 bot-data 或指定镜像检查效价、周商店、仲裁评级和奸商历史，之后定时复核。关闭后仍可按需查询轮换。保存后重载生效。"
+  },
+  "lab_extended_updates": {
+    "type": "bool",
+    "description": "扩展更新与市场榜单",
     "default": false,
-    "hint": "重新加载后生效。更新商店、轮换和榜单，不开启订阅推送。关闭时，查询缺失或过期的轮换仍会按需读取社区快照。"
+    "hint": "需同时开启自动同步。另行检查 Wiki 修订、刷新市场榜单并预热物品表，网络开销较大。订阅推送和资源自动下载由各自的开关控制。保存后重载生效。"
   },
   "lab_push_enabled": {
     "type": "bool",
