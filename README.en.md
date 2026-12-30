@@ -1,4 +1,4 @@
-# SDJK Void · Warframe for AstrBot v1.6.0
+# Warframe SDJKBOT · Void v1.6.0
 
 [简体中文](https://github.com/skyti1437/Warframe-SDJK-Void/blob/main/README.md) · **English** · [Changelog](https://github.com/skyti1437/Warframe-SDJK-Void/blob/main/CHANGELOG.en.md) · [Report an issue](https://github.com/skyti1437/Warframe-SDJK-Void/issues) · [Repositories](#editions-and-related-projects) · [Install](#install-or-upgrade)
 

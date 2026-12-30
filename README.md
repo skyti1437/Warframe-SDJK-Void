@@ -1,4 +1,4 @@
-# SDJK 虚空 · Warframe 聊天助手 v1.6.0
+# Warframe SDJKBOT · 虚空 v1.6.0
 
 **简体中文** · [English](https://github.com/skyti1437/Warframe-SDJK-Void/blob/main/README.en.md) · [更新日志](https://github.com/skyti1437/Warframe-SDJK-Void/blob/main/CHANGELOG.md) · [反馈问题](https://github.com/skyti1437/Warframe-SDJK-Void/issues) · [项目仓库](#版本选择与项目仓库) · [安装](#安装与升级)
 
