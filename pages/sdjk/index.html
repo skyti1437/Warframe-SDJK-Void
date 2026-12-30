@@ -6474,11 +6474,11 @@ const labUI = (() => {
       "Atlas adapts clocks, prices, tables and help to content. Classic keeps the compact layout. Void uses category emblems and aligned time columns. Prism separates factions and groups long fissure lists by era. New installs use Void. Existing layouts are preserved.",
       "星圖會依內容重新排列倒數、報價、表格與說明。經典沿用緊湊排版。虛空加入分類徽記與對齊時間欄。分色標示派系，長裂隙依紀元分組。新安裝預設使用虛空，保留既有設定。"],
     ["lab_background","Sync community snapshots","自動同步社群快照",
-      "On by default. Check bot-data or your mirror for weapon bonuses, weekly shops, Arbitration ratings and Baro history on startup and periodically. Queries still check expired rotations when disabled. Reload after saving.",
-      "預設開啟。啟動時從 bot-data 或指定鏡像檢查武器加成、每週商店、仲裁評級和奸商歷史，之後定期複查。關閉時仍可依需要查詢輪換。儲存後重新載入。"],
+      "On by default. Warm up items, Riven weapons and local data. Sync bonuses, shops, ratings and Baro history. Refresh the Arbitration schedule weekly. When disabled, fetch on demand. Reload after saving.",
+      "預設開啟。預先載入物品、紫卡武器及本機資料，檢查武器加成、商店、評級與奸商歷史。仲裁排程每週更新。關閉後僅在查詢時讀取。儲存後重新載入。"],
     ["lab_extended_updates","Extended updates and market rankings","擴充更新與市場排行榜",
-      "Requires snapshot sync. Also checks Wiki revisions, updates market rankings and warms item lists. Uses more bandwidth. Notifications and resource downloads have separate controls. Reload after saving.",
-      "需同時開啟社群快照同步。額外檢查 Wiki 修訂、更新市場排行榜及預先載入物品清單，網路流量較大。推播與資源自動下載分開控制。儲存後重新載入。"],
+      "Requires snapshot sync. Also checks Wiki revisions and updates market rankings. Uses more bandwidth. Notifications and resource downloads have separate controls. Reload after saving.",
+      "需同時開啟社群快照同步。額外檢查 Wiki 修訂及更新市場排行榜，網路流量較大。推播與資源自動下載分開控制。儲存後重新載入。"],
     ["lab_push_enabled","Enable authorized notifications","啟用已授權的訂閱推播",
       "Reload to enable. Turning this off stops delivery immediately and retains subscriptions. Only authorized chats receive messages. Notifications check the data they need. For official QQ bots, the group owner must also allow the bot to initiate messages.",
       "開啟後需重新載入，關閉後立即停止發送並保留訂閱。僅向已授權的會話發送。推播會按需檢查相關資料。QQ 群組還需要群主允許機器人主動發言。"],
@@ -6495,6 +6495,11 @@ const labUI = (() => {
     catalog.set("field."+key+".label", {en,tc});
     catalog.set("field."+key+".hint", {en:help,tc:twHelp});
   }
+  catalog.set("push.profile_unavailable", {
+    zh:"请检查 AstrBot 的会话配置，确认已启用插件。",
+    en:"Check that the plugin is enabled in this chat’s AstrBot profile.",
+    tc:"請檢查 AstrBot 的對話設定，確認已啟用外掛。"
+  });
   catalog.set("push.qq_waiting", {
     zh:"请先在目标 QQ 群 @机器人 发一次「帮助」，让机器人识别群聊后恢复推送。",
     en:"Mention the bot and send wfhelp in the target QQ group to resume notifications.",
@@ -8490,11 +8495,13 @@ const { renderPush, armed, subsQuery, renderSubs } = (() => {
       }));
       if (!shown.length) { $("subs").replaceChildren(el("div", { class: "hint" }, "没有匹配的订阅，换个词或清空筛选")); return; }
     }
-    $("subs").replaceChildren(...shown.map((g) => {
-      const restriction = g.push_block === "push.disabled" ? labUI.T("插件推送已关闭","Notifications off","外掛推播已關閉")
-        : g.push_block === "push.qq_waiting" ? labUI.T("在 QQ 群 @机器人 发帮助","Mention the bot with wfhelp in the QQ group","在 QQ 群組 @機器人 傳送幫助")
-        : g.push_block === "push.reload" ? labUI.T("重载后启用","Reload to enable","重新載入後啟用")
+    const restrictionFor = code => code === "push.disabled" ? labUI.T("插件推送已关闭","Notifications off","外掛推播已關閉")
+        : code === "push.profile_unavailable" ? labUI.T("请检查会话配置","Check the chat profile","請檢查對話設定")
+        : code === "push.qq_waiting" ? labUI.T("在 QQ 群 @机器人 发帮助","Mention the bot with wfhelp in the QQ group","在 QQ 群組 @機器人 傳送幫助")
+        : code === "push.reload" ? labUI.T("重载后启用","Reload to enable","重新載入後啟用")
         : labUI.T("仅被动回复","Replies only","僅被動回覆");
+    $("subs").replaceChildren(...shown.map((g) => {
+      const restriction = restrictionFor(g.push_block);
       const tog = g.push === null || (!g.push && !g.can_push) ? null : el("button", { class: "sm" + (g.push ? "" : " primary") }, g.push ? "关闭本群推送" : "开启本群推送");
       if (tog) tog.onclick = () => busy(tog, async () => {
         await updateSubscriptions("group_push", { key: g.key, push: !g.push });
@@ -8517,7 +8524,8 @@ const { renderPush, armed, subsQuery, renderSubs } = (() => {
           el("thead", {}, el("tr", {}, ...["事件", "条件", `时间窗（${zone}）`, "次数", "到期", "订阅人", "创建", ""].map((h) => el("th", {}, h)))),
           el("tbody", {}, ...g.subs.map((x) => el("tr", { class: x.expired ? "expired" : "" },
             el("td", { class: "nw" }, localText(x.event, eventNames[x.event] || x.event, "subscriptions.event." + x.event)),
-            el("td", { class: "cond", "data-raw": !!x.rule }, x.rule || "（全部）"),
+            el("td", { class: "cond" }, x.rule ? rawText(x.rule) : "（全部）",
+              x.push_block ? el("span", { class: "tag s-warn" }, rawText(restrictionFor(x.push_block))) : null),
             el("td", { class: "nw dim" }, subscriptionWindowText(x.window, x.window_spec)),
             el("td", { class: "nw dim" }, x.once ? "一次性" : (x.hits_left > 0 ? `剩 ${x.hits_left} 次` : "不限")),
             el("td", { class: "nw dim" }, x.until < 0 ? "永久" : fmtTime(x.until) + (x.expired ? "（已过期）" : "")),

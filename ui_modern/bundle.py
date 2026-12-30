@@ -196,7 +196,9 @@ class Bundle(BaseViews):
             if current is None or current.done():
                 host._community_task = asyncio.create_task(_sync_snapshots(host))
                 host._community_task.add_done_callback(host._log_task_death("snapshot_sync"))
-        return BackgroundPolicy(data=extended, push=host.lab_push_enabled)
+        return BackgroundPolicy(
+            data=extended, push=host.lab_push_enabled, warmup=host.lab_background
+        )
 
     async def open(self, host, event, reply, parsed):
         watch = getattr(host, "_fissure_watch", None)
