@@ -2,7 +2,7 @@
   "plugin_id": "astrbot_plugin_sdjk_void",
   "author": "skyti1437",
   "brand": "Warframe SDJKBOT · 虚空",
-  "display_names": {"en": "Warframe SDJKBOT · Void", "tc": "Warframe SDJKBOT · 虛空"},
+  "display_names": {"en": "Warframe SDJKBOT Void", "tc": "Warframe SDJKBOT · 虛空"},
   "card_brand": "SDJK VOID",
   "log_prefix": "sdjk-void",
   "repository": "https://github.com/skyti1437/Warframe-SDJK-Void",
