@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>SDJK Void · 玩家工具</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+  <p id="notice" role="status">正在打开玩家工具…</p>
+  <article id="live" hidden>
+    <header>
+      <svg class="map" viewBox="0 0 245 142" aria-hidden="true" fill="none">
+        <g stroke="currentColor">
+          <path d="M5 126 67 72 102 100 173 21 205 63 240 40M67 72l64-53 74 44-48 69-55-32"/>
+          <ellipse cx="131" cy="74" rx="92" ry="28" transform="rotate(-22 131 74)"/>
+          <circle cx="131" cy="74" r="55" stroke-dasharray="2 5"/>
+          <circle cx="131" cy="74" r="34" opacity=".5"/>
+        </g>
+        <g fill="currentColor"><circle cx="67" cy="72" r="3"/><circle cx="173" cy="21" r="3"/><circle cx="205" cy="63" r="3"/></g>
+        <g fill="#ffe3a3"><circle cx="102" cy="100" r="3"/><circle cx="131" cy="19" r="2"/></g>
+      </svg>
+      <div class="titling"><div id="eyebrow"></div><h1 id="heading"></h1><p id="caption"></p></div>
+      <div id="gauge" hidden><span id="progress"></span></div>
+    </header>
+    <div id="status" role="status" aria-live="polite"></div>
+    <section id="drops" hidden>
+      <div id="lookup" role="search">
+        <div class="tools">
+          <div id="modes" class="strip" role="group"></div>
+          <button id="back" type="button" hidden data-t="← 返回|← 返回|← Back"></button>
+        </div>
+        <div class="search">
+          <select id="modField" hidden></select>
+          <input type="search" id="query" autocomplete="off" maxlength="128" spellcheck="false" required>
+          <button type="button" id="submit" class="primary" data-t="查询|查詢|Search"></button>
+        </div>
+        <div class="strip" id="examples"></div>
+      </div>
+      <p id="empty" class="box" hidden></p>
+      <aside class="box" id="guidance" hidden></aside>
+      <section class="box" id="controls" hidden>
+        <div class="tools">
+          <label for="attempts" class="caption" data-t="重复抽取次数|重複抽取次數|Number of rolls"></label>
+          <div class="counter">
+            <button id="minus" type="button">−</button>
+            <input id="attempts" type="number" inputmode="numeric" min="1" max="500" value="10">
+            <button id="plus" type="button">+</button>
+          </div>
+        </div>
+        <input type="range" id="range" min="1" max="500" value="10">
+        <p id="math" class="hint"></p>
+      </section>
+      <section class="box list" id="listing" hidden>
+        <div class="tools">
+          <h2 id="resultTitle"></h2>
+          <select id="sort" aria-label="排序">
+            <option value="default" data-t="默认顺序|預設排序|Default"></option>
+            <option value="high" data-t="概率从高到低|機率由高至低|Highest chance"></option>
+            <option value="low" data-t="概率从低到高|機率由低至高|Lowest chance"></option>
+            <option value="name" data-t="按名称|依名稱|Name"></option>
+          </select>
+        </div>
+        <div id="filters" class="strip"></div>
+        <label id="sourceToggle" class="toggle" hidden>
+          <input id="listedOnly" type="checkbox">
+          <span data-t="只看本表有来源的遗物|只看本表有來源的遺物|Only relics with listed sources"></span>
+        </label>
+        <select id="groupsMenu" hidden></select>
+        <input id="filter" type="search" maxlength="80" autocomplete="off">
+        <div id="list"></div>
+        <nav id="pages" class="tools">
+          <button type="button" id="prev" data-t="上一页|上一頁|Previous"></button>
+          <span id="page"></span>
+          <button type="button" id="next" data-t="下一页|下一頁|Next"></button>
+        </nav>
+      </section>
+      <div id="related" class="strip"></div>
+      <p id="oddsNote" class="hint"></p>
+      <p id="source" class="hint"></p>
+    </section>
+    <section id="brief" hidden>
+      <div class="tools">
+        <div class="meta" id="stamp"></div>
+        <button type="button" id="refreshDay" data-t="刷新摘要|重新整理|Refresh"></button>
+      </div>
+      <p id="briefState" class="warning" hidden></p>
+      <div id="intervals"></div>
+      <div id="activeFissures" hidden></div>
+      <p id="personalState" class="hint" hidden></p>
+    </section>
+    <section id="planner" hidden>
+      <div class="planHead">
+        <div class="planInputs">
+          <label><span data-t="时长（分）|時間（分）|Minutes"></span><input id="planBudget" type="number" inputmode="numeric" min="5" max="180" step="1" required aria-describedby="planInfo"></label>
+          <label><span data-t="优先目标|優先目標|Priority"></span><select id="planFocus"></select></label>
+          <button class="primary" type="button" id="planRun"></button>
+        </div>
+        <div id="planQuick" role="group" aria-label="时间预设"></div>
+        <p id="planInfo" role="alert"></p>
+      </div>
+      <div class="planLegend"><strong id="planTotal"></strong><span id="planFree"></span></div>
+      <div id="planMeter" role="group"></div>
+      <p id="planStale" role="status" hidden></p>
+      <ol id="planSteps"></ol>
+      <div id="planNotes"></div>
+      <div class="planLegend"><small data-t="时长为估算 · 点指令复制|時間為估算 · 點擊指令複製|Estimates · Tap to copy"></small><small id="planAge"></small></div>
+      <small id="planSource"></small>
+    </section>
+    <section id="tasks" hidden>
+      <div id="summary"></div>
+      <div class="tools">
+        <label class="toggle"><input id="hideDone" type="checkbox"><span data-t="隐藏已完成|隱藏已完成|Hide completed"></span></label>
+        <div class="strip">
+          <button type="button" id="manage" aria-pressed="false"></button>
+          <button type="button" id="sync" data-t="同步进度|同步進度|Sync progress"></button>
+        </div>
+      </div>
+      <p class="hint" id="prefs" hidden></p>
+      <p id="stale" class="warning" hidden></p>
+      <div id="groups"></div>
+      <div id="taskReceipt" hidden>
+        <span id="receiptText" role="status" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" id="undoTask" hidden data-t="撤销|復原|Undo"></button>
+        <button type="button" id="cancelQueue" hidden data-t="取消排队|取消排隊|Clear queue"></button>
+        <button type="button" id="syncAgain" hidden data-t="同步核对|同步核對|Sync"></button>
+      </div>
+      <p id="note" class="hint"></p>
+    </section>
+    <div class="copy" id="manual" hidden>
+      <label for="command" data-t="手动复制指令|手動複製指令|Copy command manually"></label>
+      <button type="button" data-select data-t="全选|全選|Select all"></button>
+      <button type="button" data-close data-t="收起|收起|Close"></button>
+      <input id="command" readonly>
+    </div>
+  </article>
+</main>
+</body>
+</html>

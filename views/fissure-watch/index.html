@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>裂隙与蹲点</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --accent: var(--astrbot-color-primary, #296950);
+    --border: var(--astrbot-color-border, #89998c80);
+    --surface: var(--astrbot-color-surface, Canvas);
+    color: var(--astrbot-color-on-surface, CanvasText);
+    font: 15px/1.5 "Source Sans 3", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); }
+  main { max-width: 54rem; margin: auto; padding: clamp(.8rem, 3vw, 1.5rem); }
+  header, .actions, .shortcuts, .summary { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  header, .summary { justify-content: space-between; }
+  h1 { margin: 0; font-size: 1.4rem; }
+  h2 { font-size: 1.05rem; margin: .8rem 0 .45rem; }
+  label { display: block; font-weight: 600; margin: .65rem 0 .25rem; }
+  input, button, textarea { color: inherit; font: inherit; border: 1px solid var(--border); border-radius: .45rem; }
+  input, textarea { width: 100%; background: transparent; padding: .45rem .65rem; }
+  button { cursor: pointer; background: transparent; padding: .32rem .72rem; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .shortcuts { gap: .3rem; margin: .4rem 0; }
+  .shortcuts button { padding: .12rem .48rem; font-size: .87rem; }
+  .primary { background: var(--accent); border-color: var(--accent); color: var(--astrbot-color-on-primary, white); }
+  .summary small, .hint { opacity: .78; }
+  .list { max-height: 23rem; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: .4rem .2rem; text-align: start; }
+  th { position: sticky; top: 0; background: var(--surface); }
+  td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  textarea { resize: vertical; margin: .3rem 0; }
+  #status { white-space: pre-line; margin: .35rem 0; }
+  .hint { font-size: .88rem; }
+  :root {
+    color-scheme:light;
+    --surface:#f5f8fa; --panel:#fff; --well:#eff5f7; --border:#d2e0e5;
+    --accent:#046859; --tint:#d8f3eb; --gold:#995a07; --text:#112e40; --dim:#496575;
+    --silver:#355f89; --green:#187146; --warm:#a3353a; --violet:#7444aa; --blue:#175e8e;
+    color:var(--text); font-family:system-ui,"PingFang SC",sans-serif;
+  }
+  :root[data-dark] {
+    color-scheme:dark;
+    --surface:#0b1521; --panel:#101f2e; --well:#182d3d; --border:#2a4558;
+    --silver:#b3cff5; --green:#89dfa7; --warm:#ffa59f; --violet:#cfb2ff; --blue:#99d6fe;
+    --accent:#81e8cf; --tint:#133c3a; --gold:#f7c679; --text:#e5f2f6; --dim:#a6becd;
+  }
+  main { max-width:58rem; padding:clamp(10px,2.2vw,24px); }
+  header { position:relative; isolation:isolate; padding:19px; overflow:hidden;
+    background:linear-gradient(112deg,#12334e,#52472f); color:#f3f9fa; border-radius:15px }
+  header::before,header::after {
+    content:""; position:absolute; left:43%; top:-29%; height:139%; width:53%; border:1px solid #89e5da42;
+    transform:rotate(-22deg); border-radius:50%; z-index:-1
+  }
+  header::after { transform:rotate(29deg); border-color:#f6d69e44; }
+  header h1 { font-weight:650; margin:3px 0 0; font-size:1.5rem; letter-spacing:.08em }
+  header small { color:#ffe1a7; letter-spacing:.18em; font-size:.71rem; font-weight:650; }
+  header button { color:white; border-color:#ffe1a7; background:#0d22397d; }
+  .hint, .summary small { color:var(--dim); opacity:1 }
+  #snapshot { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; padding:.6rem .2rem 0; }
+  #snapshot label { display:flex; align-items:center; font-size:.85rem; font-weight:450; margin:0; gap:5px; }
+  #auto { width:1rem; height:1rem; accent-color:var(--accent); margin:0 }
+  .box { background:var(--panel); border:1px solid var(--border); border-radius:14px; margin-top:12px; padding:clamp(12px,2.4vw,22px) }
+  label,h2 { font-weight:600; }
+  .box > :first-child,.summary h2,.summary label { margin:0; }
+  .summary { margin:0 0 .6rem; }
+  .summary h2 { letter-spacing:.04em; }
+  .sort { display:flex; align-items:center; gap:.4rem; font-size:.85rem; color:var(--dim); }
+  input,textarea { background:var(--well); }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:7px; font:inherit; padding:.35rem; }
+  button { min-height:38px; border-radius:9px; font-weight:550; }
+  button:not(:disabled):hover,button[aria-pressed=true] { background:var(--tint); color:var(--accent); border-color:var(--accent); }
+  .primary { background:var(--accent); color:var(--surface); }
+  #shortcuts { gap:6px; margin:.6rem 0 }
+  #shortcuts button, #clear { min-height:33px; min-width:42px; font-size:.86rem; }
+  #clear { color:var(--accent); border-color:transparent; padding:.2rem .4rem; }
+  .list { max-height:min(40vh,24rem); border-radius:9px; overscroll-behavior:contain; }
+  th,td { padding:.58rem .5rem; vertical-align:middle; overflow-wrap:anywhere; }
+  th { background:var(--well); font-size:.82rem; color:var(--dim); font-weight:500; }
+  td:first-child { color:var(--accent); font-weight:650; }
+  tr[data-tier="Lith"] td:first-child { color:var(--gold); }
+  tr[data-tier="Meso"] td:first-child { color:var(--silver); }
+  tr[data-tier="Neo"] td:first-child { color:var(--green); }
+  tr[data-tier="Axi"] td:first-child { color:var(--warm); }
+  tr[data-tier="Requiem"] td:first-child { color:var(--violet); }
+  td:nth-child(2), td:nth-child(4) { color:var(--dim); }
+  td .steel { color:var(--warm); }
+  td .storm { color:var(--blue); }
+  th:last-child,td:last-child { text-align:right; }
+  td:last-child { font-weight:600; }
+  tr[data-ending] td:last-child { color:var(--gold); }
+  tr[data-ending] td:last-child::before { content:"将结束 "; font-size:.8rem; font-weight:450 }
+  tr[data-ending]:lang(en) td:last-child::before { content:"Soon "; }
+  tr[data-ending]:lang(zh-Hant) td:last-child::before { content:"將結束 "; }
+  @media (hover:hover) { tbody tr:hover { background:var(--well); } }
+  #status:empty { display:none; }
+  #policy,#status { border-left:3px solid var(--gold); padding:.4rem .7rem; background:var(--well); margin:.7rem 0 0; }
+  #command { margin-top:0; line-height:1.4; }
+  #empty { color:var(--dim); text-align:center; margin:1rem 0 }
+  @media (max-width:590px) {
+    .list { max-height:20rem; }
+    table, tbody { display:block; }
+    thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    tbody tr:not([hidden]) { display:grid; grid-template-columns:minmax(4em,max-content) minmax(0,1fr) auto; grid-template-rows:auto auto; gap:2px 8px;
+      padding:11px 8px; border-bottom:1px solid var(--border); }
+    td { display:block; padding:0; border:none; font-size:.94rem; }
+    td:nth-child(3) { font-weight:600; }
+    td:nth-child(2),td:nth-child(4) { grid-row:2; color:var(--dim); font-size:.81rem; }
+    td:nth-child(5) { grid-area:1 / 3 / 3 / 4; align-self:center; }
+    tr[data-ending] td:last-child::before { display:block; }
+    #policy { font-size:.88rem; }
+    .actions button { flex:auto; }
+    header { padding:15px; }
+    header h1 { font-size:1.28rem; }
+    header small { font-size:.65rem; }
+    #shortcuts button { flex:auto; }
+  }
+  [hidden]{display:none!important}
+  #filterState{display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;border-left:2px solid var(--accent);padding:8px 10px;background:var(--well);margin:8px 0;font-size:.9rem;color:var(--dim);overflow-wrap:anywhere}
+  #filterState>div{flex:1 1 12em;min-width:0}
+  @media(max-width:540px){#filterState>div{flex-basis:100%}#filterState button{margin-top:3px}}
+  html:has(#filterState[data-error]:not([hidden])) .sdjk-flow:is([data-phase=attention],[data-phase=failed]){visibility:hidden}
+  #filterState[data-error]{border-left-color:var(--warm);color:var(--warm)}
+  #filterState button,#jumpFilter,#jumpWatch,#dropWindow,#seeAll,#copyCancel{min-height:35px;font-size:.86rem;padding:6px 9px;color:var(--accent);border-radius:5px}
+  #filterState button,#seeAll,#copyCancel{background:var(--panel)}
+  #jumpFilter,#jumpWatch{border-color:transparent}
+  #jumpWatch{margin-right:auto}
+  #resultsBox>.summary{gap:4px 8px}
+  #count{font-size:1rem}
+  #empty:not([hidden]),#timeRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #empty:not([hidden]){padding:14px 6px;color:var(--dim);font-size:.9rem;flex-wrap:wrap}
+  #timeRow input{min-width:0;flex:1}
+  #dropWindow{flex:none}
+  #watchLine{font-size:.91rem;color:var(--dim);overflow-wrap:anywhere}
+  #filterTarget{color:var(--accent);padding-inline:6px}
+  #filterTarget[data-pending]{color:var(--gold)}
+  input[aria-invalid=true]{border-color:var(--warm)}
+  #copyCancel,#cancelText{margin-top:8px}
+  #syntax{display:block}
+  #command{min-height:40px;field-sizing:content}
+  #shortcuts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  #shortcuts button{min-width:0;min-height:37px;padding-inline:3px}
+  #shortcuts button:nth-child(n+7){grid-column:span 2}
+  #shortcuts button[aria-pressed=true]{color:var(--accent);background:var(--tint);border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent);font-weight:700}
+  #shortcuts button[aria-pressed=false]:hover:enabled{color:var(--text);background:var(--well);border-color:var(--dim);box-shadow:none}
+  @media(forced-colors:active){#shortcuts button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}}
+  .list{overscroll-behavior:auto}
+  @media(max-width:380px){#resultsBox .sort>span{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}#jumpWatch{padding-inline:3px}#count{font-size:.94rem}}
+  @media(min-width:620px){#shortcuts{grid-template-columns:repeat(6,1fr) repeat(3,minmax(0,1.7fr))}#shortcuts button:nth-child(n+7){grid-column:auto}}
+
+/* Local interaction feedback for embedded SDJK Void views. Do not intercept taps. */
+.sdjk-flow[hidden]{display:none!important}
+.sdjk-flow{position:fixed;z-index:500;inset:auto max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) auto;display:flex;align-items:center;gap:8px;padding:7px 11px;max-width:calc(100vw - 22px);pointer-events:none;background:#172528;color:#f1f8f7;box-shadow:0 4px 16px #05131228;border:1px solid #45625d;border-radius:6px;font:560 12px/1.5 system-ui,sans-serif;--flow-color:#80e3cf;letter-spacing:0;overflow:hidden}
+.sdjk-flow span:last-child{color:#c4d5d3;font:11.5px ui-monospace,monospace}
+.sdjk-flow span:empty{display:none}
+.sdjk-flow::before{display:grid;place-items:center;flex:none;content:"✓";color:var(--flow-color);height:14px;width:14px;font:700 13px/1 system-ui}
+.sdjk-flow:is([data-phase=attention],[data-phase=failed],[data-phase=retained],[data-phase=awaiting]){--flow-color:#ffcb84;border-color:#ba8a46}
+.sdjk-flow:is([data-phase=failed],[data-phase=retained],[data-phase=attention])::before{content:"!"}
+.sdjk-flow[data-phase=awaiting]::before{content:"…"}
+.sdjk-flow:is([data-phase=pending],[data-phase=slow],[data-phase=calculate])::before{
+ content:"";box-sizing:border-box;border:2px solid #486961;border-top-color:var(--flow-color);border-radius:50%}
+button[data-sdjk-busy=true],button[data-sdjk-busy=true]:disabled{cursor:progress;opacity:.95;outline:1.5px solid currentColor;outline-offset:-2px}
+:where(button,summary,[role=button],input,select,a):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+:where(button,summary,[role=button]){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@keyframes sdjkTurn{to{rotate:360deg}}
+@keyframes sdjkShow{from{opacity:0}}
+@keyframes sdjkRaise{from{opacity:0;translate:0 5px}}
+@keyframes sdjkGlow{0%{box-shadow:inset 0 0 0 1px var(--feedback),0 0 0 1px var(--feedback)}100%{box-shadow:inset 0 0 0 1px transparent,0 0 0 5px transparent}}
+@keyframes sdjkSend{0%,100%{opacity:1}50%{opacity:.63}}
+@media(prefers-reduced-motion:no-preference) {
+ .sdjk-flow{animation:sdjkRaise .17s ease-out}
+ .sdjk-flow:is([data-phase=pending],[data-phase=slow],[data-phase=calculate])::before{animation:sdjkTurn .77s linear infinite}
+ button[data-sdjk-busy=true]{animation:sdjkSend 1.17s ease-in-out infinite}
+ [data-sdjk-pulse]{--feedback:#179e7d;animation:sdjkGlow .66s ease-out}
+ [data-sdjk-pulse=review]{--feedback:#db9042}
+ body :is(button,summary,[role=button]){transition:filter .2s ease-out,background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+ body :is(button,summary,[role=button]):active:not(:disabled){filter:brightness(1.11);transition-duration:.065s}
+ body dialog[open]{animation:sdjkRaise .16s ease-out}
+ body details[open]>:not(summary):first-of-type{animation:sdjkShow .15s ease-out}
+}
+@media (hover:hover) and (pointer:fine){
+ body button:hover:enabled{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 36%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(button,.sdjk-flow,.sdjk-flow::before,dialog,summary){transition:none!important;animation:none!important}
+}
+/* Card geometry stays stable when the host changes its theme. */
+body :is(#live>header,main>header:has(#refresh),#studio header.hero){min-height:78px;gap:10px}
+body main>header:has(#refresh)::after,body main>header:has(#refresh)::before{display:none}
+body :is(#live>header,#studio header.hero,main>header:has(#refresh)) h1{text-wrap:pretty}
+body :is(#live>header,#studio header.hero,main>header:has(#refresh)) button{border-radius:4px;min-height:36px}
+body button:not(.switch,.pin,[role=switch]),body :is(#live,.actions) :is(select,input:not([type=checkbox],[type=radio],[type=range])) {border-radius:5px}
+body :is(#live,.actions,#snapshot) input[type=checkbox]{accent-color:var(--accent,var(--sea,#218276))}
+body :is(#live,#studio) .panel,body #live :is(.box,.task-list),body #live .lead,body main>section:not(#live,#studio){border-radius:6px}
+#live .task[data-done] {background:color-mix(in srgb,var(--accent,#269879) 5%,transparent)}
+#live .task[data-done] .task-name{text-decoration-thickness:1.5px}
+body tr[data-ending] td:last-child{background-image:linear-gradient(to right,var(--gold) var(--remaining,100%),transparent 0);background-repeat:no-repeat;background-position:left bottom;background-size:100% 2px}
+@media(prefers-reduced-motion:no-preference){
+ #gauge{transition:--arc .28s ease-out}
+ #live .task[data-done][data-sdjk-pulse] .task-name{animation:sdjkRaise .2s ease-out}
+}
+@property --arc{syntax:"<percentage>";inherits:false;initial-value:0%}
+@media(max-width:480px){
+ body :is(#live>header,main>header:has(#refresh),#studio header.hero){min-height:68px}
+}
+/* Feedback shares the console's night sky and gilt controls. */
+:root[data-dark]:has(#live,#studio,main>header #refresh){--base:#090f18;--box:#101a28;--panel:#101a28;--card:#101a28;--soft:#172538;--field:#152336;--edge:#35475c;--line:#253448;--ink:#f2f5f6;--dim:#a9bed0;--gold:#efcf9b;--wash:#102f36;--accent:#94ded9;--sea:#94ded9;--action:#eecf9e;--on:#102030}
+:root:not([data-dark]):has(#live,#studio,main>header #refresh){--base:#f5f4f0;--soft:#f6f5f1;--edge:#c1cbd1;--line:#dce2e6;--gold:#815622;--ink:#172b3f;--dim:#496071;--accent:#086569;--wash:#d6eeed}
+/* The host theme also owns secondary text, artwork and controls inside the header. */
+:root{
+ --sky-paper:#101c2b;--sky-glow:#294461c0;--sky-edge:#35445a;--sky-star:#dee9ff80;--sky-dust:#f9dea2ba;
+ --sky-ink:#f4f6fb;--sky-sub:#d1dfeb;--sky-gilt:#eed4a8;--sky-lines:#edd093;--sky-well:#101d2dec;
+ --sky-control:#ffdfaa;--sky-ring:#baa179;--sky-hover:#ffe1b0;--sky-on:#192535;
+ --sky-track:#4a657f;--sky-value:#ffe0ab;--sky-face:#16273b;--sky-meter:radial-gradient(ellipse at 50% 54%,#203d53,#0b1b2d)
+}
+:root:not([data-dark]){
+ --sky-paper:#faf8f1;--sky-glow:#d4e5e7;--sky-edge:#bdcbc9;--sky-star:#a2733445;--sky-dust:#506e7c42;
+ --sky-ink:#162f41;--sky-sub:#415d68;--sky-gilt:#795223;--sky-lines:#977039;--sky-well:#fffdf6f2;
+ --sky-control:#67441a;--sky-ring:#a68a60;--sky-hover:#785327;--sky-on:#fff;
+ --sky-track:#cad8d9;--sky-value:#99671e;--sky-face:#faf8f1;--sky-meter:radial-gradient(ellipse at 50% 54%,#fffefa,#edf4f5)
+}
+body :is(#live>header,main>header:has(#refresh),#studio header.hero,main>header:has(#weapon)){
+ position:relative;isolation:isolate;overflow:hidden;color:var(--sky-ink);border:1px solid var(--sky-edge);border-radius:5px;
+ background:radial-gradient(ellipse 41% 135% at 75% 51%,var(--sky-glow),transparent),
+ radial-gradient(1.25px 1.25px at 22px 9px,var(--sky-star),transparent) 0 0/81px 61px,
+ radial-gradient(1px 1px at 11px 25px,var(--sky-dust),transparent) 0 0/61px 56px,var(--sky-paper);
+ box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--sky-gilt) 15%,transparent);padding:15px 17px}
+body :is(#live>header,main>header:has(#refresh),#studio header.hero,main>header:has(#weapon)) :is(h1,#weapon){
+ color:var(--sky-ink);font-family:"Songti SC",STSong,"Noto Serif CJK SC",Georgia,serif;font-weight:660;letter-spacing:.03em;line-height:1.25}
+body :is(#live>header,#studio header.hero)>:is(.map,.art,.orbit){display:block;position:absolute;z-index:-1;pointer-events:none;right:4%;top:-26%;transform:none;margin:0;opacity:.22;color:var(--sky-lines);height:155%;width:auto}
+body :is(#live>header,#studio header.hero,main>header:has(#refresh)) :is(.brand,#eyebrow,small,.kicker){color:var(--sky-gilt);letter-spacing:.08em}
+body :is(#live>header,#studio header.hero,main>header:has(#refresh)) :is(.brand,#eyebrow,small,.kicker)::before{
+ content:"";display:inline-block;width:7px;height:7px;rotate:45deg;background:currentColor;box-shadow:0 0 0 2px var(--sky-paper),0 0 0 3px color-mix(in srgb,currentColor 60%,transparent);margin:0 10px 0 3px;vertical-align:1px}
+body :is(#live>header,#studio header.hero,main>header:has(#refresh)) button{background:var(--sky-well);color:var(--sky-control);border:1px solid var(--sky-ring)}
+body :is(#live>header,#studio header.hero,main>header:has(#refresh)) button:hover:not(:disabled){background:var(--sky-hover);color:var(--sky-on)}
+body :is(#live>header,#studio header.hero,main>header:has(#refresh)) button:disabled{opacity:1;color:var(--sky-sub);border-color:var(--sky-edge);background:color-mix(in srgb,var(--sky-well) 64%,transparent)}
+body :is(#live>header,main>header:has(#weapon)) :is(#sub,#caption,#next,.subtitle,#conditions,#equipment){color:var(--sky-sub)}
+body #live>header #next b{color:var(--sky-control)}
+body #live #gauge{position:relative;background:conic-gradient(var(--sky-value) var(--arc,0%),var(--sky-track) 0);padding:3px;box-shadow:0 0 0 3px var(--sky-face),0 0 0 4px color-mix(in srgb,var(--sky-gilt) 42%,transparent)}
+body #live #gauge>*{background:var(--sky-meter);color:var(--sky-ink);font-variant-numeric:tabular-nums}
+body #live #gauge:after{content:"";position:absolute;top:-5px;left:calc(50% - 4px);width:8px;height:8px;background:var(--sky-value);rotate:45deg;box-shadow:0 0 10px color-mix(in srgb,var(--sky-value) 38%,transparent)}
+body #live .task[data-done] .task-name{color:var(--dim)}
+body #live .task input:checked{accent-color:var(--accent)}
+body .sdjk-flow{border-radius:4px;background:#101d2ef5;color:#eff9ff;border-color:#4a667f;box-shadow:0 9px 22px #030d2732}
+body .sdjk-flow[data-phase=synced],body .sdjk-flow[data-phase=checked],body .sdjk-flow[data-phase=copied]{border-color:#7bcbc2}
+body .sdjk-flow:is([data-phase=failed],[data-phase=retained],[data-phase=attention]){border-color:#d5a169}
+body .sdjk-flow:is([data-phase=slow],[data-phase=pending],[data-phase=calculate])::before{border-color:#416283;border-right-color:#c0e8ff;border-top-color:#ffda97}
+body #live .task:has([data-sdjk-busy]){box-shadow:inset 2px 0 var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ body .sdjk-flow::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:1px;background:var(--flow-color);opacity:.77}
+ body .sdjk-flow:is([data-phase=pending],[data-phase=slow],[data-phase=calculate])::after{width:40%;animation:sdjkBeam 1.45s ease-in-out infinite}
+ body .task[data-sdjk-pulse=good] input:checked{animation:sdjkClick .39s cubic-bezier(.22,.86,.24,1)}
+ body :is(#live,#studio) input[type=checkbox]{transition:background .15s,box-shadow .19s}
+ body #live .task{transition:box-shadow .22s,background-color .29s}
+}
+@keyframes sdjkBeam{from{translate:-110%}to{translate:260%}}
+@keyframes sdjkClick{0%{scale:.82}45%{scale:1.17}100%{scale:1}}
+@media(max-width:480px){body :is(#live>header,main>header:has(#refresh),#studio header.hero,main>header:has(#weapon)){padding:13px 12px}body :is(#live>header,#studio header.hero)>:is(.map,.art,.orbit){opacity:.125}}
+
+:root:not([data-dark]):has(#live,main>header #refresh,main>header #weapon) body .sdjk-flow{
+ background:#fffef9;color:#15303a;border-color:#81999c;--flow-color:#086569;box-shadow:0 4px 18px #1b3d4a1c}
+:root:not([data-dark]):has(#live,main>header #refresh,main>header #weapon) .sdjk-flow span:last-child{color:#426170}
+:root:not([data-dark]):has(#live,main>header #refresh,main>header #weapon) .sdjk-flow:is([data-phase=failed],[data-phase=retained],[data-phase=attention],[data-phase=awaiting]){--flow-color:#904912;border-color:#b5854b}
+:root:not([data-dark]):has(#live,main>header #refresh,main>header #weapon) .sdjk-flow:is([data-phase=slow],[data-phase=pending],[data-phase=calculate])::before{border-color:#becbc7;border-right-color:#087076;border-top-color:#88591b}
+
+body #live #manual{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:507;width:min(650px,calc(100% - 22px));display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center;background:var(--box,var(--panel,#fff));padding:10px;border:1px solid var(--edge);border-left:3px solid var(--accent);border-radius:6px;box-shadow:0 8px 24px #0b1d3426}
+body #live #manual label{color:var(--ink);font-size:13px}
+body #live #manual button{padding:6px 10px;font-size:13px;min-height:35px}
+body #live #manual #command{grid-column:1/-1;width:100%;font-size:14px}
+html:has(#manual:not([hidden])) .sdjk-flow{visibility:hidden}
+
+:root[data-if-view]{--iv-bg:var(--iv-light-base);--iv-fg:var(--iv-light-ink);--iv-panel:var(--iv-light-surface);--iv-dim:var(--iv-light-muted);--iv-key:var(--iv-light-accent);--iv-round:10px;--iv-gap:13px}
+:root[data-if-view]:is([data-theme=dark],[data-dark]:not([data-theme])){--iv-bg:var(--iv-dark-base);--iv-fg:var(--iv-dark-ink);--iv-panel:var(--iv-dark-surface);--iv-dim:var(--iv-dark-muted);--iv-key:var(--iv-dark-accent)}
+:root[data-if-view][data-if-corners=cut]{--iv-round:3px}
+:root[data-if-view][data-if-corners=square]{--iv-round:0px}
+:root[data-if-view][data-if-spacing=compact]{--iv-gap:8px}
+:root[data-if-view][data-if-spacing=airy]{--iv-gap:18px}
+:root[data-if-view] body{
+ --iv-edge:color-mix(in srgb,var(--iv-dim) 34%,var(--iv-panel));
+ --accent:var(--iv-key);--gold:var(--iv-key);--dim:var(--iv-dim);--muted:var(--iv-dim);--ink:var(--iv-fg);--text:var(--iv-fg);--silver:var(--iv-dim);
+ --base:var(--iv-bg);--box:var(--iv-panel);--panel:var(--iv-panel);--card:var(--iv-panel);--edge:var(--iv-edge);--line:var(--iv-edge);
+ --border:var(--iv-edge);--well:var(--iv-bg);--field:var(--iv-bg);--surface:var(--iv-bg);--input:var(--iv-bg);--on:var(--iv-bg);--rule:var(--iv-edge);
+ --tint:color-mix(in srgb,var(--iv-key) 9%,var(--iv-panel));--wash:var(--tint);color:var(--iv-fg);background:var(--iv-bg)
+}
+:root[data-if-view] .ipBoard{display:grid;align-items:start;gap:var(--iv-gap);grid-template-columns:minmax(0,1fr);min-width:0;width:100%;margin:var(--iv-gap) 0}
+:root[data-if-view] .ipSlot{box-sizing:border-box;min-width:0;max-width:100%;padding:var(--iv-gap);background:var(--iv-panel);border:1px solid var(--iv-edge);border-radius:var(--iv-round);overflow-wrap:anywhere}
+:root[data-if-view] .ipSlot:has(> :only-child[hidden]){display:none}
+:root[data-if-view] .ipSlot>:is(.box,header,.panel){background:var(--iv-panel);border:0;margin:0;border-radius:var(--iv-round);color:var(--iv-fg)}
+:root[data-if-view] .ipSlot>header{background-image:linear-gradient(108deg,var(--iv-panel) 30%,var(--tint))!important;border-inline-start:3px solid var(--iv-key)}
+:root[data-if-view] .ipSlot>header :is(h1,small,p,b,span){color:var(--iv-fg)}
+:root[data-if-view] .ipSlot button:not(:disabled):not(.primary):not(#calculate){border-color:var(--iv-edge);color:var(--iv-fg);background-color:var(--iv-bg)}
+:root[data-if-view] .ipSlot button:is(.primary,#calculate){background:var(--iv-key);border-color:var(--iv-key);color:var(--iv-bg)}
+:root[data-if-view] .ipSlot :is(button,input,textarea,select){min-width:0;max-width:100%;border-radius:min(var(--iv-round),7px)}
+:root[data-if-view] .ipSlot :is(input:not([type=checkbox]),select,textarea){background:var(--iv-bg);color:var(--iv-fg);border-color:var(--iv-edge)}
+:root[data-if-view] .ipSlot :is(button,input,select,textarea):focus-visible{outline:2px solid var(--iv-key);outline-offset:2px}
+:root[data-if-view] .ipSlot button:disabled{cursor:not-allowed;opacity:.54}
+:root[data-if-view][data-if-arrange=ledger] .ipBoard{gap:0;border-block:1px solid var(--iv-edge)}
+:root[data-if-view][data-if-arrange=ledger] .ipSlot{border:0;border-bottom:1px solid var(--iv-edge);border-radius:0;background:var(--iv-bg);padding-inline:4px}
+:root[data-if-view][data-if-arrange=ledger] .ipSlot>.box{background:transparent}
+:root[data-if-view=fissure-watch] .ipSlot>.box{padding:0}
+:root[data-if-view=fissure-watch] .ipBoard h2{margin-block:.2rem .4rem}
+:root[data-if-view=fissure-watch] .ipSlot .list{scrollbar-gutter:auto}
+:root[data-if-view=fissure-watch] .ipSlot .ipGroup th{background:var(--iv-bg);color:var(--iv-key);font-weight:650;letter-spacing:.05em;padding:7px 8px;position:static;text-align:start}
+:root[data-if-view=fissure-watch] .ipSlot .ipGroup th:before{content:"";display:inline-block;vertical-align:.12em;transform:rotate(45deg);width:.46em;height:.46em;margin:0 11px 0 2px;border:1.5px solid currentColor}
+:root[data-if-view=fissure-watch] .ipSubtotal{display:inline-block;font-weight:500;margin-inline-start:9px;border-inline-start:1px solid var(--iv-edge);padding-inline-start:9px;color:var(--iv-dim);font-size:.9em;letter-spacing:0;line-height:1.05}
+:root[data-if-view=fissure-watch] .ipSlot #ipJump{display:block;margin:0 0 8px auto;padding:5px 7px;font-size:13px}
+:root[data-if-view=fissure-watch] .ipSlot #ipJump[hidden]{display:none}
+:root[data-if-view=fissure-watch] .ipSlot .list .ipNode[aria-expanded=true]{font-weight:700;color:var(--iv-key);border-bottom:2px solid var(--iv-key)}
+:root[data-if-view=fissure-watch] .ipSlot .list tr:has(.ipNode[aria-expanded=true]){background:var(--tint)}
+:root[data-if-view=fissure-watch] .ipSlot .list tr .ipNode.ipNode:not(:disabled):not(.primary){background:transparent;border-radius:0;color:var(--iv-key)}
+:root[data-if-view=fissure-watch] .ipSlot .list tr .ipNode.ipNode:hover{border-bottom-style:solid}
+:root[data-if-view=fissure-watch] .ipSlot .list tr .ipNode.ipNode:focus-visible{outline-offset:1px}
+:root[data-if-view=fissure-watch] .ipSlot .list tr:last-child td{border-bottom-width:0}
+:root[data-if-view=fissure-watch] .ipSlot button.ipNode:not(:disabled){padding:0;min-height:27px;font:inherit;border:0;border-bottom:1px dotted var(--iv-key);background:transparent;text-align:start;color:var(--iv-fg);line-height:1.35;overflow-wrap:anywhere;white-space:normal}
+:root[data-if-view=fissure-watch] .ipFaction{display:block;color:var(--iv-dim);font-size:.84em;line-height:1.35}
+:root[data-if-view=fissure-watch] .ipDetail:not([hidden]){display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;padding:10px 12px;margin-bottom:9px;border-inline-start:2px solid var(--iv-key);background:var(--iv-bg);border-radius:var(--iv-round)}
+:root[data-if-view=fissure-watch] .ipDetail strong{font-size:14px;flex:1 0 100%;overflow-wrap:anywhere}
+:root[data-if-view=fissure-watch] .ipDetail button{font-size:13px}
+:root[data-if-view=expedition] body{--bg:var(--iv-bg);--head:var(--iv-panel);--panel2:var(--iv-panel);--jade:var(--iv-key);--active:var(--tint);--primary:var(--iv-key)}
+:root[data-if-view=expedition] button.primary{background:var(--iv-key);color:var(--iv-bg)}
+:root[data-if-view=expedition] #planner:not([hidden]){display:block}
+:root[data-if-view=expedition] .ipBoard .panel{padding:0}
+:root[data-if-view=loadout-studio] #live:not([hidden]){display:flex;gap:var(--iv-gap);flex-direction:column;min-width:0}
+:root[data-if-view=loadout-studio] #editor:not([hidden]){display:contents}
+:root[data-if-view=loadout-studio] [data-ip-order]{order:var(--ip-order);border-radius:var(--iv-round);min-width:0}
+:root[data-if-view=loadout-studio] .hero{border-inline-start:3px solid var(--iv-key);background:var(--iv-panel)}
+:root[data-if-view=loadout-studio] .hero :is(h1,span,div){color:var(--iv-fg)}
+:root[data-if-view=loadout-studio][data-if-arrange=ledger] #live .panel{background:var(--iv-bg);border-inline:0;border-radius:0}
+:root[data-if-view] .ipSlot:has(.ipBoard){min-width:0}
+@media(min-width:820px){
+ :root[data-if-view][data-if-arrange=split] .ipBoard{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-if-view][data-if-arrange=split] .ipSlot[data-slot=results],
+ :root[data-if-view=loadout-compare][data-if-arrange=split] .ipSlot[data-slot=controls],
+ :root[data-if-view=collection][data-if-arrange=split] .ipSlot[data-slot=items]{grid-column:1/-1}
+ :root[data-if-view=player-tools][data-if-arrange=split] .ipBoard{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}
+ :root[data-if-view=expedition][data-if-arrange=split] .ipBoard{grid-template-columns:minmax(260px,1fr) minmax(0,1.9fr)}
+ :root[data-if-view=expedition][data-if-arrange=split] .ipBoard:has(>.ipSlot:first-child[data-slot=plan]){grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr)}
+ :root[data-if-view=loadout-studio][data-if-arrange=split] #live:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ :root[data-if-view=loadout-studio][data-if-arrange=split] #live :is([data-ip-order=editor],#status,#warnings,#actions,#scope,#entryNotice,#castNotice){grid-column:1/-1}
+}
+@media(max-width:540px){
+ :root[data-if-view] .ipSlot{padding:min(var(--iv-gap),9px)}
+ :root[data-if-view=fissure-watch] .ipSlot table{font-size:13px;table-layout:fixed}
+ :root[data-if-view=fissure-watch] .ipSlot tr:not(.ipGroup)>:is(th,td){padding:6px 2px;overflow-wrap:anywhere}
+ :root[data-if-view=fissure-watch] .ipSlot thead th:nth-child(1){width:13%}
+ :root[data-if-view=fissure-watch] .ipSlot thead th:nth-child(2){width:16%}
+ :root[data-if-view=fissure-watch] .ipSlot thead th:nth-child(3){width:19%}
+ :root[data-if-view=fissure-watch] .ipSlot thead th:nth-child(4){width:auto}
+ :root[data-if-view=fissure-watch] .ipSlot thead th:nth-child(5){width:24%}
+ :root[data-if-view=fissure-watch] .ipSlot tr td:last-child{font-size:12px;white-space:normal}
+}
+@media(max-width:590px){
+ :root[data-if-view=fissure-watch] #resultsBox .list{max-height:min(52vh,27rem);border-radius:var(--iv-round)}
+ :root[data-if-view=fissure-watch] #resultsBox #rows tr.ipGroup:not([hidden]){display:table;width:100%;padding:0;table-layout:fixed;position:sticky;top:0;z-index:1}
+ :root[data-if-view=fissure-watch] #resultsBox #rows .ipGroup th{display:table-cell;font-size:13px;line-height:1.4;padding:6px 7px;border:0}
+ :root[data-if-view=fissure-watch] #resultsBox #rows tr:not(.ipGroup):not([hidden]){padding:8px 6px;grid-template-columns:minmax(48px,23%) minmax(0,1fr) minmax(47px,21%);gap:0 5px;align-items:center}
+ :root[data-if-view=fissure-watch] #resultsBox #rows tr:not(.ipGroup)>td{padding:0;line-height:1.45}
+ :root[data-if-view=fissure-watch] #resultsBox #rows td:nth-child(4){display:flex;align-items:center;gap:0 7px;flex-wrap:wrap}
+ :root[data-if-view=fissure-watch] #resultsBox #rows tr td .ipFaction{font-size:11px}
+ :root[data-if-view=fissure-watch] .ipSlot #resultsBox .list button.ipNode{min-height:25px}
+}
+@media(max-width:520px){
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list{max-height:min(52vh,27rem)}
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list :is(table,tbody){display:block}
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list #rows .ipGroup:not([hidden]){display:table;table-layout:fixed;width:100%;position:sticky;top:0;z-index:1}
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list #rows tr:not(.ipGroup):not([hidden]){display:grid;grid-template-columns:minmax(48px,23%) minmax(0,1fr) minmax(48px,20%);align-items:center;gap:2px 6px;border-bottom:1px solid var(--iv-edge);padding:7px 5px}
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list #rows td{border:0;padding:0;line-height:1.45}
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list #rows td:nth-child(2){grid-area:2/1;color:var(--iv-dim);font-size:12px}
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list #rows td:nth-child(3){grid-area:1/2;font-size:14px;font-weight:600}
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list #rows td:nth-child(4){grid-area:2/2;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px}
+ :root[data-if-view=fissure-watch] .ipSlot[data-slot=results]>.list #rows td:nth-child(5){grid-area:1/3/3/4;align-self:center;text-align:right;font-size:13px;font-weight:600}
+ :root[data-if-view=fissure-watch] .ipSlot #shortcuts button{min-width:32px;min-height:33px}
+ :root[data-if-view=fissure-watch] .ipSlot .list .ipNode.ipNode{min-width:28px;min-height:27px;padding-inline:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-if-view][data-if-motion=brief] .ipBoard .ipSlot{animation:ipEnter .19s ease-out}
+ :root[data-if-view][data-if-motion=brief] .ipDetail{animation:ipEnter .16s ease-out}
+}
+@keyframes ipEnter{from{opacity:.54;transform:translateY(4px)}to{opacity:1;transform:none}}
+:root[data-if-view][data-if-motion=none] :is(.ipBoard,.ipSlot,.ipDetail,.ipBoard button){transition:none;animation:none}
+
+</style>
+</head>
+<body>
+<main>
+  <header><div><small data-t="SDJK VOID · 遗物与掉落|SDJK VOID · 遺物與掉落|SDJK VOID · RELICS &amp; DROPS"></small><h1 data-t="虚空裂隙|虛空裂縫|Void Fissures"></h1></div><button id="refresh" disabled data-t="刷新列表|重新整理|Refresh"></button></header>
+  <div id="snapshot"><small class="hint" id="saved"></small><label><input id="auto" type="checkbox" disabled><span data-t="仅在可见时自动刷新|只在可見時自動更新|Auto-refresh while visible"></span></label></div>
+  <section class="box" id="filterBox">
+    <div class="summary"><label for="query" data-t="筛选条件|篩選條件|Filters"></label><button id="clear" disabled data-t="清空筛选|清除篩選|Clear filters"></button></div>
+    <input id="query" maxlength="160" enterkeyhint="search" autocomplete="off" aria-describedby="syntax applied" disabled>
+    <div id="shortcuts" class="shortcuts"></div>
+    <div id="filterState" hidden>
+      <div role="status" aria-live="polite"><span id="applied"></span> <span id="appliedWindow"></span></div>
+      <button id="again" hidden data-t="重试筛选|重試篩選|Retry"></button>
+      <button id="restore" hidden data-t="恢复上次条件|還原上次條件|Restore filters"></button>
+    </div>
+    <small id="syntax" class="hint" data-t="空格表示同时满足，逗号分隔备选条件。可输入任务或节点名。|空格表示同時符合，逗號分隔備選條件。可輸入任務或節點名。|Use spaces for AND, commas for OR. You can also enter a mission or node."></small>
+  </section>
+  <section class="box" id="resultsBox">
+    <div class="summary"><h2 id="count"></h2>
+      <button id="jumpWatch" data-t="设置提醒 ↓|設定提醒 ↓|Set alert ↓"></button>
+      <label class="sort"><span data-t="排序|排序|Sort"></span><select id="sort">
+        <option value="tier" data-t="纪元|紀元|Tier"></option>
+        <option value="soon" data-t="即将结束|即將結束|Ending soon"></option>
+        <option value="long" data-t="剩余最长|剩餘最長|Longest left"></option>
+      </select></label>
+    </div>
+    <div class="list">
+      <table><thead><tr>
+        <th data-t="纪元|紀元|Tier"></th><th data-t="模式|模式|Mode"></th><th data-t="任务|任務|Mission"></th><th data-t="节点|節點|Node"></th><th data-t="剩余|剩餘|Time left"></th>
+      </tr></thead><tbody id="rows"></tbody></table>
+      <div id="empty" hidden><span data-t="当前没有符合条件的裂隙。|目前沒有符合條件的裂縫。|No matching fissures right now."></span>
+        <button id="seeAll" data-t="查看全部裂隙|檢視所有裂縫|Show all"></button>
+      </div>
+    </div>
+  </section>
+  <section class="box" id="watch">
+    <div class="summary"><h2 id="watchTitle" tabindex="-1" data-t="蹲下一次裂隙|訂閱下一次裂縫|Watch for the next fissure"></h2>
+      <button id="jumpFilter" data-t="改条件 ↑|改條件 ↑|Edit filters ↑"></button>
+    </div>
+    <div id="watchLine"><span data-t="提醒条件|提醒條件|Watch for"></span> <b id="filterTarget"></b></div>
+    <p id="policy" class="hint" role="status" hidden data-t="请刷新裂隙卡以核对当前订阅权限。|請重新整理裂縫卡以確認訂閱權限。|Refresh this card to check whether you can create an alert."></p>
+    <label for="window"><span data-t="通知时段|通知時段|Notify during"></span> <small class="hint" id="zone"></small></label>
+    <div id="timeRow"><input id="window" maxlength="48" enterkeyhint="done" autocomplete="off" aria-describedby="status" disabled>
+      <button id="dropWindow" disabled data-t="全天|全天|All day"></button></div>
+    <label for="command" data-t="等价指令|對應指令|Chat command"></label>
+    <textarea id="command" rows="1" readonly></textarea>
+    <div class="actions">
+      <button id="confirm" class="primary" disabled data-t="确认蹲点到当前会话|確認訂閱到目前會話|Watch in this chat"></button>
+      <button id="copy" disabled data-t="复制指令|複製指令|Copy command"></button>
+    </div>
+    <p id="status" role="status" aria-live="polite">…</p>
+    <button id="copyCancel" hidden data-t="复制取消指令|複製取消指令|Copy cancellation command"></button>
+    <input id="cancelText" hidden readonly aria-label="Command">
+  </section>
+</main>
+<script type="module">
+// 此处只使用宿主审查过的组件。本段不访问网络、消息桥或本地存储。
+globalThis.sdjkInterface=(()=>{
+  const $=id=>document.getElementById(id), html=document.documentElement;
+  const make=(tag,c,text)=>{const el=document.createElement(tag);el.className=c;if(text!=null)el.textContent=text;return el;};
+  const allow={
+    "fissure-watch":["filters","results","watch"],"loadout-compare":["summary","controls","results"],
+    "query-board":["summary","filters","results"],"player-tools":["summary","tools"],
+    collection:["tabs","summary","items"],"loadout-studio":["summary","metrics","editor"],expedition:["controls","plan"]
+  };
+  const themeKeys=["base","surface","ink","muted","accent"];
+  const marks=[],made=[];
+  let stamp="",grouping="none",groups=[],chosen=null,selected="";
+  const add=(el,where)=>{made.push(el);where(el);return el;};
+  function clearMissionTools(){
+    $("ipDetail")?.remove();$("ipJump")?.remove();
+    groups=[];chosen=null;
+  }
+  function restore(){
+    for(const [el,mark] of marks.splice(0).reverse())mark.replaceWith(el);
+    for(const el of made.splice(0))el.remove();
+    for(const e of document.querySelectorAll("[data-ip-order]")){
+      delete e.dataset.ipOrder;e.style.removeProperty("--ip-order");
+    }
+    for(const k of ["ifView","ifArrange","ifCorners","ifSpacing","ifMotion"])delete html.dataset[k];
+    for(const code of ["light","dark"])for(const k of themeKeys)html.style.removeProperty("--iv-"+code+"-"+k);
+    clearMissionTools();
+    stamp="";grouping="none";selected="";
+  }
+  function mount(host,before,slots,order){
+    const frame=add(make("div","ipBoard"),e=>host.insertBefore(e,before));
+    for(const name of order){
+      const block=make("div","ipSlot");block.dataset.slot=name;frame.append(block);
+      for(const el of slots[name]){
+        if(!el?.parentNode||!host.contains(el))throw Error("Unavailable control");
+        const mark=document.createComment("host");
+        el.before(mark);marks.push([el,mark]);block.append(el);
+      }
+    }
+  }
+  function arrange(view,order){
+    const main=document.querySelector("main"), live=$("live"),head=live?.querySelector(":scope>header");
+    const query=(root,selector)=>[...root.querySelectorAll(selector)];
+    if(view==="fissure-watch"){
+      if($("filterBox"))mount(main,$("filterBox"),{filters:[$("filterBox")],results:[$("resultsBox")],watch:[$("watch")]},order);
+      else{
+        const nodes=[...main.children],f=nodes.indexOf($("query"))-1,r=nodes.findIndex(e=>e.classList.contains("summary")),w=nodes.findIndex(e=>e.classList.contains("list"))+1;
+        if(f<1||r<=f||w<=r)throw Error("Missing control");
+        mount(main,nodes[f],{filters:nodes.slice(f,r),results:nodes.slice(r,w),watch:nodes.slice(w)},order);
+      }
+    }else if(view==="loadout-compare"){
+      mount(main,main.firstElementChild,{summary:[main.querySelector("header")],results:[$("metrics").closest("section")],controls:[$("slots").closest("section"),main.querySelector(".controls"),$("status")]},order);
+    }else if(view==="query-board"){
+      mount(live,head,{summary:[head,$("stampBar"),$("ranks"),$("summary")],filters:[$("filters")],results:[$("pagebar"),$("results"),$("empty"),$("local")]},order);
+    }else if(view==="collection"){
+      mount(live,$("tabs"),{tabs:[$("tabs")],summary:[head],items:[$("browse"),$("item"),$("manual")]},order);
+    }else if(view==="player-tools"){
+      mount(live,head,{summary:[head],tools:query(live,":scope>section")},order);
+    }else if(view==="expedition"){
+      const planner=$("planner");
+      mount(planner,planner.firstElementChild,{controls:[planner.querySelector("aside")],plan:[$("results")]},order);
+    }else if(view==="loadout-studio"){
+      // 保留原 fieldset 与 disabled 继承关系；只调整视觉位置。
+      const sections={summary:[head,$("entryNotice"),$("castNotice")],metrics:[live.querySelector(".metrics")],editor:[$("picker"),$("rivenEditor"),$("workspace")]};
+      for(const [i,k] of order.entries())for(const el of sections[k]){
+        el.dataset.ipOrder=k;el.style.setProperty("--ip-order",String(i-5));
+      }
+    }
+  }
+  function sync(name,data){
+    const info=data?.sdjk_layout;
+    if(!info){if(stamp)restore();return;}
+    const key=name+":"+info.revision;
+    if(stamp===key)return;
+    restore();
+    try{
+      const {layout,theme}=info,order=layout?.order,known=allow[name];
+      if(info.api!==2||layout?.view!==name||!known||!Array.isArray(order)||order.length!==known.length||
+        !known.every(k=>order.includes(k))||!["stack","split","ledger"].includes(layout.layout))return;
+      for(const mode of ["light","dark"])for(const k of themeKeys){
+        const color=theme[mode][k];
+        if(!/^#[0-9A-Fa-f]{6}$/.test(color))throw Error("color");
+        html.style.setProperty("--iv-"+mode+"-"+k,color);
+      }
+      html.dataset.ifView=name;html.dataset.ifArrange=layout.layout;
+      html.dataset.ifCorners=theme.corners;html.dataset.ifSpacing=theme.density;html.dataset.ifMotion=theme.motion;
+      grouping=layout.group_by||"none";
+      arrange(name,order);
+      stamp=key;
+    }catch{restore();}
+  }
+  function missions(data,indices){
+    if(!stamp||html.dataset.ifView!=="fissure-watch")return;
+    const holder=$("rows"),rows=[...holder.children];
+    clearMissionTools();
+    if(!indices.length||rows.length!==indices.length)return;
+    const parts=new Map();
+    const detail=make("div","ipDetail");detail.id="ipDetail";detail.hidden=true;
+    const column=holder.closest(".list")||holder.closest("table");
+    column.before(detail);
+    const lang=data.lang;
+    const T=(a,b,c)=>lang==="en"?b:lang==="tc"?c:a;
+    const place=item=>{
+      if(!item.short_node||!item.planet||item.short_node===item.node)return item.node||item.short_node||"—";
+      return lang==="en"?item.short_node+" ("+item.planet+")":item.short_node+"（"+item.planet+"）";
+    };
+    const describe=item=>[place(item),item.mission,item.faction].filter(Boolean).join(" · ");
+    let keep=null;
+    const reset=()=>{
+      chosen?.querySelector(".ipNode")?.setAttribute("aria-expanded","false");
+      detail.hidden=true;chosen=null;selected="";
+    };
+    function show(item,tr,open){
+      reset();
+      chosen=tr;selected=item.id;
+      tr.querySelector(".ipNode").setAttribute("aria-expanded","true");
+      const label=make("strong","",describe(item));
+      const apply=make("button","",T("用同类条件筛选","Filter similar","篩選同類條件"));
+      const dismiss=make("button","",T("取消选择","Clear selection","取消選取"));
+      apply.type=dismiss.type="button";
+      apply.onclick=()=>{
+        if(tr.hidden||$("query").disabled||Date.now()>=item.expiry)return;
+        const tier=["Lith","Meso","Neo","Axi","Requiem","Omnia"].indexOf(item.tier);
+        const mission=typeof item.mission==="string" && /^[\p{L}\p{N} ]{1,42}$/u.test(item.mission)?item.mission:"";
+        const text=[tier>=0?"T"+(tier+1):"",mission,item.isHard?T("钢铁","steel","鋼韌之道"):"",item.isStorm?T("九重天","storm","虛空風暴"):""].filter(Boolean).join(" ");
+        if(!text)return;
+        const input=$("query");input.value=text;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();
+      };
+      dismiss.onclick=()=>{reset();tr.querySelector(".ipNode")?.focus();};
+      detail.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();dismiss.click();}};
+      detail.replaceChildren(label,apply,dismiss);
+      detail.hidden=false;
+      if(open)apply.focus();
+    }
+    for(const [i,pos] of indices.entries()){
+      const item=data.rows[pos],tr=rows[i];
+      const label=grouping==="planet"?item.planet:grouping==="era"?item.tierLabel:grouping==="faction"?item.faction:"";
+      const k=label||(grouping==="none"?"":T("未标注","Unspecified","未標示"));
+      if(!parts.has(k))parts.set(k,[]);
+      parts.get(k).push(tr);
+      const cell=tr.cells[3];
+      const short=grouping==="planet"&&item.planet&&item.short_node;
+      const pick=make("button","ipNode",short||place(item));
+      pick.setAttribute("aria-controls",detail.id);pick.setAttribute("aria-expanded","false");
+      pick.setAttribute("aria-label",describe(item));
+      pick.type="button";pick.onclick=()=>show(item,tr,true);
+      cell.replaceChildren(pick);
+      if(item.faction&&grouping!=="faction")cell.append(make("small","ipFaction",item.faction));
+      if(item.id && item.id===selected)keep=[item,tr];
+    }
+    const frag=document.createDocumentFragment();
+    for(const [k,items] of parts){
+      if(k){
+        const h=make("tr","ipGroup"),th=make("th","",k);
+        th.colSpan=5;th.scope="rowgroup";h.append(th);
+        th.append(make("span","ipSubtotal",items.length));
+        frag.append(h);groups.push([h,items]);
+      }
+      frag.append(...items);
+    }
+    holder.replaceChildren(frag);
+    if(groups.length>2&&indices.length>10){
+      const jump=make("select","ipJump");jump.id="ipJump";
+      const title=T("跳到分组","Jump to group","跳到分組");
+      jump.setAttribute("aria-label",title);
+      jump.add(new Option(title,""));
+      for(const [index,[head]] of groups.entries())jump.add(new Option(head.cells[0].firstChild.textContent,String(index)));
+      jump.onchange=()=>{
+        const pair=jump.value===""?null:groups[Number(jump.value)];
+        jump.value="";
+        const row=pair?.[1].find(el=>!el.hidden);
+        if(!row)return;
+        row.querySelector(".ipNode").focus({preventScroll:true});
+        const scroller=holder.closest(".list");
+        if(scroller)scroller.scrollTop+=pair[0].getBoundingClientRect().top-scroller.getBoundingClientRect().top-
+          (holder.closest("table")?.tHead?.getBoundingClientRect().height||0);
+      };
+      detail.before(jump);
+    }
+    if(keep)show(...keep,false);else selected="";
+  }
+  function tick(){
+    if(!stamp||!groups.length&&!chosen)return;
+    const jump=$("ipJump");
+    for(const [i,[head,items]] of groups.entries()){
+      const count=items.reduce((n,tr)=>n+(!tr.hidden?1:0),0);
+      head.hidden=!count;
+      const tag=head.querySelector(".ipSubtotal");
+      if(tag.textContent!==String(count))tag.textContent=String(count);
+      if(jump)jump.options[i+1].disabled=!count;
+    }
+    if(jump)jump.hidden=groups.every(([node])=>node.hidden);
+    if(chosen?.hidden){
+      const detail=$("ipDetail");
+      if(detail)detail.hidden=true;
+      chosen.querySelector(".ipNode")?.setAttribute("aria-expanded","false");
+      chosen=null;selected="";
+    }
+  }
+  return {sync,missions,tick};
+})();
+
+
+// Visual feedback shared by the operations console and interactive chat views.
+// No pointer capture, propagation changes, haptics or writes to the host.
+(()=>{
+  const reduced=matchMedia("(prefers-reduced-motion:reduce)");
+  const targets="button:enabled,summary,a[data-go],a.stat,label.switch";
+  const holds=new Map();
+  function free(k,cancel=false){
+    const hold=holds.get(k);
+    if(!hold)return;
+    holds.delete(k);
+    const {node,action,overlay,lag}=hold;
+    action?.cancel();
+    if(!overlay)return;
+    if(cancel||!node.isConnected||reduced.matches||document.hidden){
+      overlay.remove();return;
+    }
+    const exit=overlay.animate([
+      {opacity:.9,scale:.974,translate:"0 "+lag+"px"},
+      {opacity:.42,scale:1.012,translate:"0 -.5px",offset:.47},
+      {opacity:0,scale:1,translate:"0 0"}
+    ],{duration:232,easing:"cubic-bezier(.16,.79,.35,1)"});
+    exit.onfinish=exit.oncancel=()=>overlay.remove();
+  }
+  function cancelAll(){for(const key of [...holds.keys()])free(key,true);}
+  function hold(target,key,x,y){
+    if(reduced.matches||document.hidden||!target?.closest)return;
+    const node=target.closest(targets);
+    if(!node||!node.animate||node.matches('[aria-disabled=true]')||node.querySelector("input:disabled"))return;
+    const r=node.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    free(key,true);
+    const h=x==null ? .5:Math.min(1,Math.max(0,(x-r.left)/r.width));
+    const v=y==null ? .5:Math.min(1,Math.max(0,(y-r.top)/r.height));
+    const lag=node.matches(".primary,#orbitLocate,#reload,.switch")?1.9:.82;
+    const fly=node.matches(".orbitNode,[data-go],label.switch");
+    const turn=(h-.5)*Math.min(1.6,108/(r.width+1));
+    // Animate a pointer-transparent layer only. Translating or shrinking the
+    // control itself can move a stationary edge press out of its hit region.
+    let overlay,action;
+    if(!fly&&!node.closest("dialog")){
+      overlay=document.createElement("i");
+      overlay.className="sdjk-contact";overlay.setAttribute("aria-hidden","true");
+      Object.assign(overlay.style,{position:"fixed",pointerEvents:"none",left:r.x+"px",top:r.y+"px",
+        width:r.width+"px",height:r.height+"px",zIndex:"800",borderRadius:getComputedStyle(node).borderRadius,
+        background:"radial-gradient(ellipse "+Math.max(r.height,r.width*.75)+"px "+r.height*1.7+"px at "+h*100+"% "+v*100+"%,#bde7ff39,transparent 80%)",
+        boxShadow:"inset 0 0 0 1px #bceaff36"});
+      document.body.append(overlay);
+      action=overlay.animate([
+        {opacity:.45,scale:1,translate:"0 0",rotate:"0deg"},
+        {opacity:1,scale:.974,translate:"0 "+lag+"px",rotate:turn+"deg"}
+      ],{duration:85,easing:"ease-out",fill:"forwards"});
+    }
+    holds.set(key,{node,action,overlay,lag});
+  }
+  document.addEventListener("pointerdown",e=>{if(e.isPrimary&&e.button===0)hold(e.target,e.pointerId,e.clientX,e.clientY);},true);
+  document.addEventListener("pointerup",e=>free(e.pointerId),true);
+  document.addEventListener("pointercancel",e=>free(e.pointerId,true),true);
+  document.addEventListener("keydown",e=>{
+    if(!e.isComposing&&!e.repeat&&e.keyCode!==229&&(e.key===" "||e.key==="Enter"))hold(e.target,"keyboard");
+  },true);
+  document.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")free("keyboard");},true);
+  document.addEventListener("scroll",cancelAll,{passive:true,capture:true});
+  document.addEventListener("visibilitychange",cancelAll);
+  window.addEventListener("blur",cancelAll);
+  window.addEventListener("pagehide",cancelAll);
+  reduced.addEventListener?.("change",cancelAll);
+})();
+
+// Inline at build time. No SDK patching, extra requests, storage, or chat content in the indicator.
+const sdjkFlow = (() => {
+  const rail = document.createElement("div");
+  rail.className = "sdjk-flow";
+  rail.setAttribute("aria-hidden","true"); // Each view already publishes localized live status.
+  const label=document.createElement("span"), elapsed=document.createElement("span");
+  rail.append(label,elapsed);
+  rail.hidden=true;
+  document.body.append(rail);
+  let active, recent, busyTimer, releaseTimer, dismissTimer;
+  const quiet=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const captions={
+    pending:["处理中","處理中","Working"], slow:["等待回复","等待回覆","Waiting"],
+    checked:["已核对","已核對","Checked"], retained:["保留原结果","保留原結果","Kept previous result"],
+    synced:["已更新","已更新","Updated"], failed:["未确认","未確認","Unconfirmed"],
+    copied:["已复制","已複製","Copied"], attention:["请核对","請核對","Check details"],
+    awaiting:["等待同步","等待同步","Sync pending"], calculate:["正在计算","正在計算","Calculating"]
+  };
+  function words(state){
+    const lang=document.documentElement.lang.toLowerCase();
+    return captions[state][lang.startsWith("en")?2:/tw|hant|hk/.test(lang)?1:0];
+  }
+  document.addEventListener("click",event=>{
+    const b=event.target.closest?.('button,[role="button"],input[type=checkbox]');
+    recent=b||null;
+    setTimeout(()=>{if(recent===b)recent=null;},0);
+  },true);
+  function clear(){
+    clearTimeout(releaseTimer);
+    clearTimeout(dismissTimer);
+    clearInterval(busyTimer);
+    if(active?.button)delete active.button.dataset.sdjkBusy;
+    active?.release?.(!!active.received);
+    active=null;
+    rail.hidden=true;
+  }
+  function render(row,state){
+    rail.dataset.phase=state;
+    label.textContent=words(state);
+    const delta=Math.max(0,performance.now()-row.start);
+    elapsed.textContent=delta<800?"":(delta/1000).toFixed(1)+" s";
+    rail.hidden=false;
+  }
+  function start(revision,button=recent,kind="pending"){
+    clear();
+    const row={revision,button,start:performance.now()};
+    active=row;
+    if(button)button.dataset.sdjkBusy="true";
+    releaseTimer=setTimeout(()=>{
+      if(active!==row)return;
+      render(row,kind);
+      busyTimer=setInterval(()=>{
+        if(active===row&&!document.hidden)render(row,performance.now()-row.start<2000?kind:"slow");
+      },250);
+    },140);
+    return row;
+  }
+  function pulse(button,state){
+    if(!button?.isConnected)return;
+    const prior=button.dataset.sdjkPulse;
+    const pulse=state==="synced"||state==="checked"||state==="copied"?"good":"review";
+    if(prior===pulse)delete button.dataset.sdjkPulse;
+    button.dataset.sdjkPulse=pulse;
+    setTimeout(()=>{if(button.dataset.sdjkPulse===pulse)delete button.dataset.sdjkPulse;},1150);
+  }
+  function finish(row,state){
+    if(!row||active!==row)return;
+    clear();
+    pulse(row.button,state);
+    render(row,state);
+    dismissTimer=setTimeout(()=>{rail.hidden=true;},state==="synced"?1400:2600);
+  }
+  function applied(rev,data,superseded=false){
+    if(!active || !Number.isSafeInteger(rev) || rev<=active.revision)return;
+    active.received=true;
+    if(superseded){ clear(); return; }
+    const review=data?.conflict||data?.expired||data?.suppressed||data?.error||data?.failed||
+      data?.ok===false || data?.notice;
+    const key=active.button?.id;
+    if(key)active.button=document.getElementById(key)||active.button;
+    if (!review && key?.startsWith("task-")){
+      mark(document.getElementById("gauge"));
+      pulse(active.button?.closest(".task"),"synced");
+    }
+    const verified = data?.rotation_status === "fresh";
+    const kept = data?.rotation_status && data?.failed && data?.rows?.length;
+    finish(active,review ? (kept ? "retained" : "attention") : (verified ? "checked" : "synced"));
+  }
+  function wait(row){
+    if(!row || row!==active)return;
+    clearTimeout(releaseTimer);clearInterval(busyTimer);
+    if(row.button)delete row.button.dataset.sdjkBusy;
+    render(row,"awaiting");
+    // The bridge may resolve before the view subscription delivers a valid revision.
+    dismissTimer=setTimeout(()=>{if(active===row)finish(row,"failed");},5200);
+  }
+  // Promise settlement alone is not an acknowledgement. Newer snapshots can
+  // arrive on either side of that promise. Never release a queued write early.
+  async function dispatch(row,invoke,onWait){
+    const accepted=new Promise(resolve=>{row.release=resolve;});
+    try{
+      await invoke();
+    }catch{
+      if(active===row)finish(row,"failed");
+      return !!row.received;
+    }
+    if(active===row){
+      wait(row);
+      onWait?.();
+    }
+    return accepted;
+  }
+  function writeText(value){
+    const clipboard=navigator.clipboard, policy=document.permissionsPolicy||document.featurePolicy;
+    // The host may provide a clipboard adapter. Check browser policy before
+    // calling the native implementation in a scripts-only message frame.
+    if(!clipboard?.writeText || (typeof Clipboard==="function" && clipboard instanceof Clipboard &&
+       policy?.allowsFeature && policy.allowsFeature("clipboard-write")===false))
+      throw new Error("Manual copy required");
+    return clipboard.writeText(value);
+  }
+  // Locate the text box in the visible portion of the card. Native selection
+  // stays keyboard-accessible without jumping to the bottom of a long list.
+  function manual(value,trigger){
+    const box=document.getElementById("manual"),field=document.getElementById("command");
+    if(!box || !field || !trigger?.isConnected || document.getElementById("live")?.hidden)return;
+    const select=()=>{field.focus({preventScroll:true});field.select();};
+    const close=()=>{
+      box.hidden=true;field.value="";
+      if(trigger?.isConnected)trigger.focus({preventScroll:true});
+    };
+    box.hidden=false;field.value=value;
+    box.querySelector("[data-select]").onclick=select;
+    box.querySelector("[data-close]").onclick=close;
+    box.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();close();}};
+    select();
+  }
+  document.addEventListener("pointerdown",e=>{
+    const box=document.getElementById("manual");
+    if(box && !box.hidden && box.querySelector("[data-close]") && !box.contains(e.target)){
+      box.hidden=true;
+      document.getElementById("command").value="";
+    }
+  },true);
+  function copied(button=recent){
+    pulse(button,"copied");
+    if(active)return;
+    clearTimeout(dismissTimer);
+    render({start:performance.now()},"copied");
+    dismissTimer=setTimeout(()=>{rail.hidden=true;},1200);
+  }
+  // Do not steal focus or scroll when a later revision lands under the pointer.
+  const flashes=new WeakMap();
+  function mark(node){
+    if(!node||quiet()||typeof node.animate!=="function"||!node.isConnected)return;
+    flashes.get(node)?.cancel();
+    flashes.set(node,node.animate([{opacity:.58,translate:"0 2px"},{opacity:1,translate:"0 0"}],
+      {duration:190,easing:"cubic-bezier(.2,.8,.24,1)"}));
+  }
+  window.addEventListener("pagehide",clear);
+  return {start,applied,dispatch,wait,writeText,manual,clear,finish,copied,mark,fail:row=>finish(row,"failed")};
+})();
+
+
+const $ = id => document.getElementById(id);
+const bridge = window.AstrBotPluginView;
+const prefix = "astrbot_plugin_sdjk_void:fissure_";
+const listeners = new AbortController();
+const unsubscribers = [];
+let snapshot, viewId, timer, observer, debounce, retryAt = 0;
+let visible = false;
+let busy = false, closed = false, edited = false, feedback = "";
+let displayedRows = [];
+let composing=false,filterFailed=false,lastValid=null,requestKind="";
+const unconfirmed=new Set();
+
+const t = text => text.split("|")[snapshot?.data.lang === "tc" ? 1 : snapshot?.data.lang === "en" ? 2 : 0];
+const normal = () => t("普通|普通|normal");
+const hard = () => t("钢铁|鋼韌之道|steel");
+const storm = () => t("九重天|虛空風暴|storm");
+
+function localize() {
+  document.documentElement.lang = t("zh-CN|zh-Hant|en");
+  document.title = t("裂隙与蹲点|裂縫與訂閱|Fissure watch");
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  $("query").placeholder = t("钢铁 T5 生存,九重天|鋼韌之道 T5 生存,虛空風暴|steel T5 survival, storm");
+  $("window").placeholder = t("留空为全天，例如「周5 22到8」|留空為全天，例如「Fri 22-8」|Any time if blank, e.g. Fri 22-8");
+  $("shortcuts").setAttribute("aria-label", t("追加筛选词|加入篩選條件|Add filters"));
+  const shortcuts = ["T1","T2","T3","T4","T5","T6"].map(tier => [tier, tier]);
+  shortcuts.push([normal(), t("普通|普通|Normal")], [hard(), t("钢铁|鋼韌之道|Steel Path")],
+    [storm(), t("九重天|虛空風暴|Void Storm")]);
+  for (const [word, label] of shortcuts) {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.dataset.word = word;
+    button.addEventListener("click", () => toggleWord(word), {signal: listeners.signal});
+    $("shortcuts").append(button);
+  }
+}
+
+function dispose() {
+  sdjkFlow.clear();
+  closed = true;
+  for(const node of document.querySelectorAll("main :is(button,select,input,textarea)"))node.disabled=true;
+  clearInterval(timer);
+  observer?.disconnect();
+  clearTimeout(debounce);
+  listeners.abort();
+  for (const off of unsubscribers.splice(0)) off();
+}
+window.addEventListener("pagehide", dispose, {once: true, signal: listeners.signal});
+
+function bind(id, name, handler) {
+  $(id).addEventListener(name, handler, {signal: listeners.signal});
+}
+
+const draft=()=>({query:$("query").value.trim(),window:$("window").value.trim()});
+const sameDraft=(a,b)=>a && b && a.query===b.query && a.window===b.window;
+function dirty(){return !!snapshot && !sameDraft(draft(),snapshot.data);}
+function controls(){
+  const data=snapshot?.data, changed=dirty();
+  const ready=!!data && !changed && !busy && !composing && !closed && !!data.command;
+  const sid=data?.confirmed?.command===data?.command && data?.confirmed?.sid;
+  const uncertain=!!data?.command && unconfirmed.has(data.command);
+  const valid=!!data?.command, canEdit=data && !closed;
+  const invalid=!!data && !valid && !changed && !busy;
+  const restored=!!lastValid && !sameDraft(draft(),lastValid);
+  $("refresh").disabled=!canEdit || busy || changed || composing;
+  $("copy").disabled=!ready;
+  $("confirm").disabled=!ready || !!sid || uncertain || data?.can_subscribe!==true;
+  const suspended = !!sid && data?.can_subscribe === false;
+  $("confirm").textContent=sid&&!changed?(suspended?t("订阅已暂停|訂閱已暫停|Watch paused"):t("已确认蹲点|已確認訂閱|Watching")):
+    uncertain&&!changed?t("等待核对|等待核對|Check first"):t($("confirm").dataset.t);
+  $("policy").hidden=!data || data.can_subscribe===true;
+  $("policy").textContent=data?.push_blocked || t($("policy").dataset.t);
+  $("auto").disabled=!canEdit || !observer;
+  $("clear").disabled=!canEdit || !$("query").value;
+  const command=data && !changed && valid ? data.command : "";
+  if($("command").value!==command)$("command").value=command;
+  $("command").placeholder=t("条件核对后生成指令|核對條件後產生指令|Available after validation");
+  const terms=lastTerms();
+  for(const b of $("shortcuts").children){
+    b.disabled=!canEdit;
+    b.setAttribute("aria-pressed",String(terms.includes(b.dataset.word)));
+  }
+  const active=data?.query || t("全部|全部|All");
+  const error=filterFailed && changed && !busy;
+  $("filterState").hidden=!(changed || invalid || composing || busy && requestKind==="filter");
+  $("filterState").toggleAttribute("data-error",error || invalid);
+  $("again").hidden=!error;
+  $("restore").hidden=!restored || busy || composing || !(error || invalid);
+  $("applied").textContent=$("filterState").hidden?"":invalid?data.notice||t("请核对条件|請核對條件|Check the filters"):
+    (error?t("筛选未更新|篩選未更新|Update failed"):composing?t("输入中|輸入中|Editing"):t("核对中|核對中|Checking"))+
+    " · "+t("列表仍为 |清單仍為 |Showing ")+active;
+  $("appliedWindow").textContent=error&&data?.window ? t("上次时段 |上次時段 |Previous window ")+data.window:"";
+  $("filterTarget").textContent=changed?t("待核对|待核對|Pending"):active;
+  $("filterTarget").toggleAttribute("data-pending",changed);
+  $("dropWindow").disabled=!canEdit || !$("window").value;
+  $("resultsBox").setAttribute("aria-busy",String(busy && requestKind!=="confirm"));
+  $("query").setAttribute("aria-invalid",String(invalid && !data.notice?.match(/时段无效|時段無效|Invalid time window/i)));
+  $("window").setAttribute("aria-invalid",String(invalid && !!data?.window && !!data.notice?.match(/时段无效|時段無效|Invalid time window/i)));
+  $("seeAll").hidden=!data?.query || changed || busy;
+  $("jumpWatch").disabled=!canEdit;
+  $("copyCancel").hidden=!sid || changed;
+  $("copyCancel").disabled=!ready;
+  $("status").textContent=feedback || (changed ? (error?
+    t("筛选未更新。重试或恢复上次条件后再确认。|篩選未更新。請重試或還原上次條件。|Retry or restore the previous filters first."):
+    t("正在核对条件…|正在核對條件…|Checking filters…")) :
+    [data?.notice, uncertain&&t("未收到确认。请先在原会话核对订阅，避免重复。|未收到確認，請先在原會話核對訂閱。|Check existing alerts in the original chat before trying again."),
+     sid&&(suspended?t("取消这条订阅请发送 |取消此訂閱請傳送 |Cancel this watch with "):t("已确认当前会话的蹲点。仅取消这条请发送 |已確認此會話的訂閱。僅取消這條請傳送 |Watching in this chat. Cancel this watch with "))+cancelCommand()].filter(Boolean).join("\n"));
+}
+function cancelCommand(){
+  const data=snapshot.data;
+  return (data.cancel_prefix || t("蹲 取消|訂閱 取消|subscribe cancel"))+" #"+data.confirmed.sid;
+}
+
+function renderRows() {
+  const data = snapshot.data;
+  const fragment = document.createDocumentFragment();
+  const indices = [...data.visible];
+  const sort = $("sort").value;
+  if (sort !== "tier") {
+    const direction = sort === "soon" ? 1 : -1;
+    indices.sort((a,b) => direction * (data.rows[a].expiry - data.rows[b].expiry));
+  }
+  displayedRows = indices.map(index => {
+    const item = data.rows[index];
+    const tr = document.createElement("tr");
+    tr.dataset.tier = item.tier;
+    for (const text of [item.tierLabel || item.tier, "", item.mission, item.node, ""]) {
+      const cell = document.createElement("td");
+      cell.textContent = text;
+      tr.append(cell);
+    }
+    const mode = tr.cells[1];
+    if (!item.isHard && !item.isStorm) mode.textContent = t("普通|普通|Normal");
+    for (const [enabled, kind, text] of [
+      [item.isHard, "steel", t("钢铁|鋼韌之道|Steel Path")],
+      [item.isStorm, "storm", t("九重天|虛空風暴|Void Storm")]
+    ]) {
+      if (!enabled) continue;
+      if (mode.childElementCount) mode.append(" · ");
+      const span = document.createElement("span");
+      span.className = kind;
+      span.textContent = text;
+      mode.append(span);
+    }
+    fragment.append(tr);
+    return {tr, expiry: item.expiry};
+  });
+  $("rows").replaceChildren(fragment);
+  globalThis.sdjkInterface?.sync("fissure-watch",data);
+  globalThis.sdjkInterface?.missions(data,indices);
+  tick(false);
+}
+
+function tick(auto = true) {
+  if (!snapshot || closed) return;
+  const now = Date.now();
+  let count = 0;
+  for (const {tr, expiry} of displayedRows) {
+    const seconds = Math.ceil((expiry - now) / 1000);
+    tr.hidden = seconds <= 0;
+    if (!tr.hidden) {
+      count++;
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor(seconds / 60) % 60;
+      const pad = x => String(x).padStart(2, "0");
+      tr.toggleAttribute("data-ending", seconds <= 180);
+      tr.style.setProperty("--remaining",Math.max(0,Math.min(100,seconds*100/180))+"%");
+      tr.lastElementChild.textContent = (hours ? hours + ":" : "") + pad(minutes) + ":" + pad(seconds % 60);
+    }
+  }
+  $("count").textContent = t("当前裂隙|目前裂縫|Active fissures") + " · " + count;
+  $("empty").hidden = count > 0;
+  globalThis.sdjkInterface?.tick();
+  if (auto && visible && !document.hidden && $("auto").checked && !busy && !composing && !dirty() &&
+      now >= Math.max(snapshot.data.refresh_at, retryAt))
+    void send("refresh");
+}
+
+function schedule() {
+  clearInterval(timer);
+  if (closed || document.hidden || !visible) return;
+  tick();
+  timer = setInterval(tick, 1000);
+}
+
+function receive(next) {
+  if(closed || !next || next.id!==viewId || !Number.isSafeInteger(next.revision) || next.revision<1 ||
+     next.data?.revision!==next.revision || (snapshot && next.revision<=snapshot.revision))return;
+  const data=next.data;
+  if(!data.token || (snapshot && snapshot.data.token!==data.token) ||
+      typeof data.query!=="string" || typeof data.window!=="string" || !Array.isArray(data.rows) ||
+      !Array.isArray(data.visible) || data.visible.some(i=>!Number.isInteger(i)||!data.rows[i]))return;
+  const first=!snapshot;
+  snapshot=next;
+  if(first)localize();
+  if(!edited && !composing){
+    $("query").value=data.query;
+    $("window").value=data.window;
+  }
+  if(data.command)lastValid={query:data.query,window:data.window};
+  if(data.confirmed?.sid)unconfirmed.delete(data.confirmed.command);
+  $("query").disabled=$("window").disabled=false;
+  $("saved").textContent=t("快照 |快照 |As of ")+new Date(data.fetched_at).toLocaleString(document.documentElement.lang);
+  $("zone").textContent=data.zone||"";
+  $("cancelText").hidden=true;
+  feedback="";
+  if(!dirty())filterFailed=false;
+  renderRows();
+  controls();
+  sdjkFlow.applied(next.revision,data,requestKind==="filter" && (dirty()||composing));
+}
+
+function lastTerms() {
+  const last = $("query").value.split(/[,，]/).pop();
+  return last.trim().split(/\s+/).filter(Boolean).map(x => /^t[1-6]$/i.test(x) ? x.toUpperCase() : x);
+}
+
+function toggleWord(word) {
+  // Toggle only the last OR group. Tiers and ordinary/hard are exclusive.
+  const parts = $("query").value.split(/[,，]/);
+  const terms = lastTerms();
+  const exclusive = word === normal() ? [hard(), storm()] : [hard(), storm()].includes(word) ? [normal()] : [];
+  const updated = terms.filter(x => x !== word &&
+    !(/^T[1-6]$/.test(word) && /^T[1-6]$/.test(x)) &&
+    !exclusive.includes(x));
+  if (!terms.includes(word)) updated.push(word);
+  parts[parts.length - 1] = updated.join(" ");
+  const next = parts.map(x => x.trim()).filter(Boolean).join(t("，|，|, "));
+  if (next.length <= 160) {
+    $("query").value = next;
+    scheduleFilter();
+  }
+}
+
+function scheduleFilter(immediate=false){
+  if(closed)return;
+  edited=true;feedback="";filterFailed=false;
+  $("cancelText").hidden=true;
+  clearTimeout(debounce);
+  controls();
+  if(composing || busy || !dirty())return;
+  if(immediate===true)void send("filter");
+  else debounce=setTimeout(()=>{if(dirty()&&!busy&&!composing)void send("filter");},320);
+}
+function restoreFilters(){
+  if(closed || composing || !snapshot)return;
+  const previous=lastValid || snapshot.data;
+  $("query").value=previous.query;
+  $("window").value=previous.window;
+  scheduleFilter(true);
+}
+async function send(kind){
+  if(busy || closed || !snapshot || composing)return;
+  if(kind==="confirm" && $("confirm").disabled)return;
+  if((kind==="refresh" && dirty()) || (kind==="filter" && !dirty()))return;
+  if(kind==="refresh")retryAt=Date.now()+45000;
+  clearTimeout(debounce);
+  const args=kind==="filter"?draft():undefined;
+  const command=snapshot.data.command;
+  busy=true;requestKind=kind;edited=false;feedback="";filterFailed=false;
+  controls();
+  const trace=sdjkFlow.start(snapshot.revision,kind==="filter"?undefined:$(kind));
+  const acknowledged=await sdjkFlow.dispatch(trace,()=>bridge.view.action(prefix+kind,args));
+  if(closed)return;
+  if(!acknowledged){
+    if(kind==="refresh"){
+      const paused=$("auto").checked;
+      $("auto").checked=false;
+      feedback=t("刷新失败，已保留上次快照。|更新失敗，已保留上次快照。|Refresh failed. Showing the previous snapshot. ")+
+        (paused?t("自动刷新已暂停。|自動更新已暫停。|Auto-refresh paused. "):"")+
+        t("请稍后手动刷新。|請稍後手動更新。|Try refreshing manually later.");
+      retryAt=Date.now()+45000;
+    }else if(kind==="filter"){
+      filterFailed=!edited && dirty();
+      if(filterFailed)edited=true;
+    }else{
+      unconfirmed.add(command);
+    }
+  }
+  busy=false;requestKind="";
+  controls();
+  if(edited && dirty() && !composing && !filterFailed)scheduleFilter();
+}
+async function copyField(cancel=false){
+  const field=cancel?$("cancelText"):$("command");
+  const trigger=cancel?$("copyCancel"):$("copy");
+  if(closed || trigger.disabled || trigger.hidden)return;
+  const revision=snapshot.revision;
+  if(cancel)field.value=cancelCommand();
+  const stillHere=()=>!closed && revision===snapshot.revision && !dirty();
+  try{
+    await sdjkFlow.writeText(field.value);
+    if(!stillHere())return;
+    sdjkFlow.copied(trigger);
+    feedback=cancel?t("取消指令已复制，发送后才会取消。|取消指令已複製，送出後才會取消。|Copied. Send the command to cancel."):
+      t("已复制。请在支持订阅的测试会话中使用。|已複製，可在支援訂閱的測試會話中使用。|Copied. Use in a test chat that supports alerts.");
+  }catch{
+    if(!stillHere())return;
+    field.hidden=false;
+    field.focus({preventScroll:true});field.select();
+    if(cancel)field.scrollIntoView({block:"nearest"});
+    feedback=t("请手动复制已选中的指令。|請手動複製已選取的指令。|Copy the selected command manually.");
+  }
+  controls();
+}
+
+async function start() {
+  if (!bridge) throw new Error("请从 AstrBot 聊天消息打开此卡。");
+  const context = await bridge.ready();
+  if (closed) return;
+  if (context.target !== "chat_message" || !context.view?.id)
+    throw new Error("请从原聊天消息打开此卡。");
+  viewId = context.view.id;
+  function applyContext(ctx) {
+    if (ctx.target !== "chat_message" || ctx.view?.id !== viewId) {
+      dispose();
+      $("status").textContent = t("会话已切换，请重新打开裂隙卡。|會話已切換，請重新開啟裂縫卡。|Chat changed. Reopen the fissure card.");
+      return;
+    }
+    document.documentElement.toggleAttribute("data-dark", !!ctx.isDark);
+  }
+  applyContext(context);
+  unsubscribers.push(bridge.onContext(applyContext));
+  unsubscribers.push(bridge.view.subscribe(receive));
+  controls();
+  bind("sort", "change", () => { if (snapshot) renderRows(); });
+  function clearQuery(){
+    $("query").value="";scheduleFilter(true);$("query").focus();
+  }
+  bind("clear","click",clearQuery);
+  bind("seeAll","click",clearQuery);
+  bind("again","click",()=>scheduleFilter(true));
+  bind("restore","click",()=>{restoreFilters();$("query").focus({preventScroll:true});});
+  bind("dropWindow","click",()=>{$("window").value="";scheduleFilter(true);$("window").focus();});
+  bind("jumpWatch","click",()=>{$("watchTitle").focus({preventScroll:true});$("watch").scrollIntoView({block:"start"});});
+  bind("jumpFilter","click",()=>{$("query").focus({preventScroll:true});$("filterBox").scrollIntoView({block:"start"});});
+  for(const id of ["query","window"]){
+    bind(id,"compositionstart",()=>{composing=true;clearTimeout(debounce);controls();});
+    bind(id,"compositionend",()=>{composing=false;scheduleFilter();});
+    bind(id,"input",event=>{if(event.isComposing)composing=true;scheduleFilter();});
+    bind(id,"keydown",event=>{
+      if(event.isComposing || event.keyCode===229 || composing || event.repeat)return;
+      if(event.key==="Enter"){ event.preventDefault();scheduleFilter(true); }
+      if(event.key==="Escape"){ event.preventDefault();restoreFilters(); }
+    });
+  }
+  bind("refresh","click",()=>send("refresh"));
+  bind("confirm","click",()=>send("confirm"));
+  bind("copy","click",()=>copyField());
+  bind("copyCancel","click",()=>copyField(true));
+
+  document.addEventListener("visibilitychange", schedule, {signal: listeners.signal});
+  if ("IntersectionObserver" in window) {
+    // A visible chat tab can contain many cards scrolled out of view.
+    observer = new IntersectionObserver(entries => {
+      visible = entries.at(-1).intersectionRatio > 0;
+      schedule();
+    }, {threshold: [0, 0.001]});
+    observer.observe(document.querySelector("main"));
+  } else {
+    // Keep the local countdown and manual refresh without guessing visibility.
+    $("auto").parentElement.hidden = true;
+    visible = true;
+    schedule();
+  }
+  controls();
+}
+start().catch(() => {
+  dispose();
+  $("status").textContent = t("暂时无法读取快照，请从 AstrBot 原聊天消息打开。|暫時無法讀取快照，請從 AstrBot 原聊天訊息開啟。|Reopen this card from the original AstrBot message.");
+});
+</script>
+</body>
+</html>

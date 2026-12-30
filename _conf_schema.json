@@ -1,0 +1,548 @@
+{
+  "lab_background": {
+    "type": "bool",
+    "description": "定时更新游戏数据",
+    "default": false,
+    "hint": "重新加载后生效。更新商店、轮换和榜单，不开启订阅推送。关闭时，查询缺失或过期的轮换仍会按需读取社区快照。"
+  },
+  "lab_push_enabled": {
+    "type": "bool",
+    "description": "启用已授权的订阅推送",
+    "default": false,
+    "hint": "开启后需重载，关闭后立即停发并保留订阅。仅向已授权的会话发送。推送会按需检查相关数据。QQ 官方机器人仅被动回复。"
+  },
+  "lab_starchart_3d": {
+    "type": "bool",
+    "description": "启用运维台 3D 星图",
+    "default": true,
+    "hint": "允许在概览中拖动、旋转和缩放星图。关闭后使用轻量平面图，保留节点与指令。保存即生效，不影响聊天卡片或定时任务。"
+  },
+  "lab_card_layout": {
+    "type": "string",
+    "description": "指令卡排版",
+    "default": "void",
+    "options": [
+      "atlas",
+      "classic",
+      "void",
+      "prism"
+    ],
+    "labels": [
+      "星图",
+      "经典",
+      "虚空",
+      "分色"
+    ],
+    "option_message_keys": {
+      "atlas": "field.lab_card_layout.option.atlas",
+      "classic": "field.lab_card_layout.option.classic",
+      "void": "field.lab_card_layout.option.void",
+      "prism": "field.lab_card_layout.option.prism"
+    },
+    "hint": "星图按内容重排倒计时、报价、目录和奖励表。经典使用紧凑排版。虚空使用分类徽记和对齐的时间列。分色突出派系与剩余时间，长裂隙按纪元分组。可在外观中先预览。新安装默认虚空，已有设置保留，保存后立即生效。"
+  },
+  "lab_scan_diagnostics": {
+    "description": "配卡对齐失败统计",
+    "type": "bool",
+    "default": false,
+    "hint": "只在内存记录最近三次的行数、标记格数、识别卡数和冲突数。关闭或重载后清空。排查记录不含图片或识别文字。"
+  },
+  "prefer_cards": {
+    "description": "优先发送遗物规划卡片",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后沿用全局输出设置。关闭后远征默认以文字回复，仍可用 -t 指定图片。"
+  },
+  "enable_fissures": {
+    "description": "允许按需查询裂隙",
+    "type": "bool",
+    "default": false,
+    "hint": "仅在点击面板“查裂隙”或指令含“裂隙”时读取 DE 公开世界状态。无后台轮询。"
+  },
+  "enable_prices": {
+    "description": "允许按需查询市场参考价",
+    "type": "bool",
+    "default": false,
+    "hint": "仅查询下一轮首选部件的在线卖价摘要，按 PC 跨平台口径。与其他实例共用出口时，请先统筹 API 额度。"
+  },
+  "worldsource": {
+    "description": "世界状态数据源：de=DE 官方直连（默认；部分出口也可能被拒绝；不含赤毒/仲裁/钢铁轮换）；warframestat=api.warframestat.us（全端点，但部分网络环境会被 Cloudflare 拦截）",
+    "type": "string",
+    "default": "de",
+    "options": [
+      "de",
+      "warframestat"
+    ],
+    "labels": [
+      "DE 官方",
+      "WarframeStat 社区"
+    ],
+    "subtitles": [
+      "官方直连，不含赤毒、仲裁和钢铁轮换。",
+      "含完整端点，部分网络环境可能无法访问。"
+    ],
+    "option_message_keys": {
+      "de": "field.worldsource.option.de"
+    }
+  },
+  "de_worldstate_url": {
+    "description": "DE 世界状态原包地址（可填多个，按顺序容灾）",
+    "type": "string",
+    "default": "https://api.warframe.com/cdn/worldState.php",
+    "hint": "支持单地址或以逗号、换行分隔的多个地址。留空使用 DE 官方端点。配置地址均临时不可用时，自动降级到社区源 warframestat.us。自填镜像默认只允许访问公网，内网镜像需开启 allow_private_urls。"
+  },
+  "de_prefer_ipv6": {
+    "description": "直连 DE 官方世界状态时优先使用 IPv6",
+    "type": "bool",
+    "default": false,
+    "hint": "默认关闭。开启后，若官方地址同时提供 IPv6 和 IPv4，先尝试 IPv6，连接失败或收到 HTTP 403 时回退到 IPv4。仅影响本实例直连官方地址的请求，镜像和代理保持原有行为。"
+  },
+  "default_language": {
+    "description": "默认显示语言：cn=中文（默认），en=英文（国际服英文名称与文案）。群内可用 .语言 覆盖，消息可用 -cn / -en 临时覆盖",
+    "type": "string",
+    "default": "cn",
+    "options": [
+      "cn",
+      "en"
+    ],
+    "labels": [
+      "简体中文",
+      "English"
+    ],
+    "hint": "在管理面板安装繁体中文语言包后可选择 tc，也可用 -tc 临时切换单条回复。"
+  },
+  "panel_language": {
+    "description": "运维面板界面语种",
+    "type": "string",
+    "default": "",
+    "invisible": true
+  },
+  "panel_language_initialized": {
+    "description": "面板首次设置已完成",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "disabled_commands": {
+    "description": "后台全局关闭的指令列表（由控制台「指令开关」管理）",
+    "type": "list",
+    "default": [
+      "damage",
+      "loadoutrecommend",
+      "riventraits",
+      "scan",
+      "scandamage"
+    ],
+    "invisible": true
+  },
+  "display_timezone": {
+    "description": "显示时区",
+    "type": "string",
+    "default": "system",
+    "options": [
+      "system",
+      "UTC-12:00",
+      "UTC-11:00",
+      "UTC-10:00",
+      "UTC-09:00",
+      "UTC-09:30",
+      "UTC-08:00",
+      "UTC-07:00",
+      "UTC-06:00",
+      "UTC-05:00",
+      "UTC-04:00",
+      "UTC-03:00",
+      "UTC-03:30",
+      "UTC-02:30",
+      "UTC-02:00",
+      "UTC-01:00",
+      "UTC+00:00",
+      "UTC+01:00",
+      "UTC+02:00",
+      "UTC+03:00",
+      "UTC+03:30",
+      "UTC+04:00",
+      "UTC+04:30",
+      "UTC+05:00",
+      "UTC+05:30",
+      "UTC+05:45",
+      "UTC+06:00",
+      "UTC+06:30",
+      "UTC+07:00",
+      "UTC+08:00",
+      "UTC+08:45",
+      "UTC+09:00",
+      "UTC+09:30",
+      "UTC+10:00",
+      "UTC+10:30",
+      "UTC+11:00",
+      "UTC+12:00",
+      "UTC+12:45",
+      "UTC+13:00",
+      "UTC+13:45",
+      "UTC+14:00"
+    ],
+    "option_message_keys": {
+      "system": "field.display_timezone.option.system"
+    },
+    "hint": "默认跟随 AstrBot 运行环境的系统时区，也可选固定 UTC 偏移。回复、卡片、推送和面板按此时区显示时刻。已有订阅的小时和星期按当前时区执行，保存后下一轮推送生效。游戏刷新按数据源时刻计算。"
+  },
+  "default_platform": {
+    "description": "默认查询平台（群内可用 .默认平台 覆盖，消息可用 -pc/-ps/-xb/-sw 临时覆盖）",
+    "type": "string",
+    "default": "pc",
+    "options": [
+      "pc",
+      "ps",
+      "xb",
+      "sw"
+    ],
+    "labels": [
+      "PC",
+      "PlayStation",
+      "Xbox",
+      "Nintendo Switch"
+    ]
+  },
+  "render_mode": {
+    "description": "输出模式：image=图片卡片（默认，Orokin 风格，-w 可临时转文字），auto=长内容才转图片，text=纯文本",
+    "type": "string",
+    "default": "image",
+    "options": [
+      "image",
+      "auto",
+      "text"
+    ],
+    "labels": [
+      "图片卡片",
+      "自动",
+      "纯文字"
+    ],
+    "subtitles": [
+      "默认用图片展示，可用 -w 临时转文字。",
+      "仅将长内容转成图片。",
+      "默认用文字展示。"
+    ],
+    "option_message_keys": {
+      "image": "field.render_mode.option.image",
+      "auto": "field.render_mode.option.auto",
+      "text": "field.render_mode.option.text"
+    }
+  },
+  "page_size": {
+    "description": "文本分页每页条数",
+    "type": "int",
+    "default": 12
+  },
+  "digest_timezone": {
+    "description": "群早报时区（IANA 时区名）",
+    "type": "string",
+    "default": "Asia/Shanghai",
+    "hint": "群早报按此时区的当地时间发送。例如 Asia/Shanghai 或 Asia/Seoul。无效值回落北京时间。"
+  },
+  "push_interval": {
+    "description": "蹲推送轮询间隔（秒，最小 15）",
+    "type": "int",
+    "default": 45
+  },
+  "http_timeout": {
+    "description": "HTTP 请求超时（秒）",
+    "type": "int",
+    "default": 15
+  },
+  "proxy": {
+    "secret": true,
+    "description": "出站 HTTP 代理",
+    "hint": "例如 http://127.0.0.1:7890。官方资产仅使用显式代理，未配置时直连。插件面板中留空保留已存代理，点击「清除已保存的值」后保存可移除代理。",
+    "type": "string",
+    "default": ""
+  },
+  "super_admins": {
+    "description": "超级管理员 sender_id 列表（绕过群管理权限校验）",
+    "type": "list",
+    "default": []
+  },
+  "qq_markdown_cards": {
+    "description": "QQ 官方机器人：文字卡片用 Markdown 排版",
+    "type": "bool",
+    "default": true,
+    "hint": "只对 QQ 官方机器人的文字回复生效（图片卡片不受影响）。开启后，标题、小节、列表和注释用 Markdown 显示；卡片里含星号、下划线等会被误解释的字符时自动改发纯文字。显示异常时可关闭，恢复纯文字卡片。不支持 Markdown 的旧版 QQ 客户端可能无法显示这类消息，遇到此情况可关闭。"
+  },
+  "qq_merge_image_actions": {
+    "description": "QQ 官方机器人：图片和按钮合并发送",
+    "type": "bool",
+    "default": true,
+    "hint": "图片卡和按钮合成一条消息，多页仅最后一页带按钮。同图素材短时缓存，过期后后台回收。上传失败或平台明确拒绝时回退原图片与按钮；发送结果不确定时不自动重发。关闭后恢复分开发送，保存即时生效。合并消息属于 Markdown 消息，不支持 Markdown 的旧版 QQ 客户端可能连图片一起看不到；遇到此情况可关闭，图片改为普通图片单独发送（按钮可能需要较新版客户端才能正常显示，可手动输入指令）。"
+  },
+  "qq_price_detail_url": {
+    "description": "QQ 私聊查价卡详情页地址",
+    "type": "string",
+    "default": "",
+    "hint": "填写已获 QQ 准入的公网 HTTPS 地址，路径可用 {slug} 代入物品标识。详情或封面留空时，私聊发送文字报价。"
+  },
+  "qq_price_cover_url": {
+    "description": "QQ 私聊查价卡封面图片地址",
+    "type": "string",
+    "default": "",
+    "hint": "填写已获 QQ 准入的公网 HTTPS 地址，路径可用 {slug} 代入物品标识。详情或封面留空时，私聊发送文字报价。"
+  },
+  "text_chunk_limit": {
+    "description": "长文字分段字数（Telegram / Discord / Slack / KOOK）",
+    "type": "int",
+    "default": 0,
+    "hint": "0 = 按平台自动：Telegram 4000、Discord 1900、Slack 2900、KOOK 1800（均略低于平台上限）。手动填写时按换行分段，最大不超过上述平台上限、最小 200；想在手机上每条短一些可填 1000 左右。QQ 官方机器人不受影响。保存即时生效。"
+  },
+  "vision_provider_id": {
+    "description": "兼容截图识别主渠道（迁移前专用渠道留空时沿用），留空自动挑选",
+    "type": "string",
+    "default": "",
+    "_special": "select_provider",
+    "hint": "用于兼容旧配置：紫卡主读或识卡未单独设置渠道时沿用本项。指定后兼容路径只使用该渠道，取不到不回落；留空则自动挑选：先按内置候选（zhipu/glm-4v-flash、siliconflow 的 Qwen3-VL-8B / 30B）取已添加的，再加上渠道 id 含 vl / vision / 4v / 4o 的渠道。需要紫卡与配卡截图分别选模型时，请设置各自的专用渠道。迁移前（兼容模式）留空的专用项仍按本项继承；在后台「紫卡分析 → 渠道隔离」预览并主动确认迁移后，紫卡与识卡不再使用本项，旧值保留以便回滚。"
+  },
+  "riven_single_ocr": {
+    "description": "紫卡使用单个 OCR 渠道，按需复读",
+    "type": "bool",
+    "default": false,
+    "hint": "启用后，紫卡首读只向指定的紫卡主读渠道提交原图。业务校验需要时，同渠道再读增强图，仍有疑问时按位置复读。建议选择千问视觉 OCR 等兼容图像对话接口的渠道。本地紫卡 OCR 已启用时优先使用本地。"
+  },
+  "riven_local_cloud_fallback": {
+    "description": "本地紫卡 OCR 拒收时使用云端兜底",
+    "type": "bool",
+    "default": false,
+    "hint": "本地 OCR 已启用时先在本机读取，结果未通过校验才按已保存的云端偏好提交截图。强化预览和本地配置损坏时会停止识别。"
+  },
+  "vision_provider_id_riven": {
+    "description": "紫卡主读专用多模态模型 id（留空：迁移前沿用兼容主渠道，迁移确认后停止）",
+    "type": "string",
+    "default": "",
+    "_special": "select_provider",
+    "hint": "建议使用千问小型视觉模型，词条窄读可搭配千问 OCR；模型负责识图，校验与分析由插件完成。只影响紫卡识别，不影响配卡「识卡」。模型需要读清中文小字、卡面首行的官方武器名或模块部件名（含变体前缀；后面的拉丁部分是紫卡词缀，不属于武器名）、词条名称、正负号、小数与百分号，并按现有提示输出可解析的结构；可选通过模型 API 调用的 OCR 类模型或通用多模态模型，按实际输出能力选择，不按参数量设门槛。这里选的是模型渠道，与本地 OCR 引擎无关（本地紫卡 OCR 在后台「紫卡分析 → 紫卡识别」单独配置，默认关闭）。主读每次只用一个渠道，不竞速。指定后主读只用该渠道，取不到不回落（主读没有可用渠道；独立配置的窄读仍可执行）；留空：迁移前沿用兼容主渠道；迁移确认后紫卡识别停止，不借用其它渠道。词条窄读可在下一项另选渠道。"
+  },
+  "vision_provider_id_line": {
+    "description": "紫卡词条窄读可选渠道（留空=与紫卡主读相同）",
+    "type": "string",
+    "default": "",
+    "_special": "select_provider",
+    "hint": "按现有提示逐行照抄词条，保留正负号、小数、百分号与词条极性，避免漏行或改字。需能返回可解析的逐行词条文本。留空时沿用紫卡主读渠道（迁移前紫卡主读专用项也为空时再沿用兼容主渠道）。迁移前指定后取不到时回落紫卡主读；迁移确认后指定的窄读取不到不回落。"
+  },
+  "vision_provider_id_line_recheck": {
+    "description": "紫卡分歧复读可选渠道（留空关闭）",
+    "type": "string",
+    "default": "",
+    "_special": "select_provider",
+    "hint": "主读完整但与窄读不一致时，最多增加一次同图同提示词复读。仅完整复读与主读逐项一致且未缩短原观察条数时采用；保留原窄读及冲突证据。不按模型名称自动选择渠道，指定渠道不可用时保留待核对结果。"
+  },
+  "vision_provider_id_scan": {
+    "description": "配卡识别「识卡」专用多模态模型 id（留空：迁移前沿用兼容主渠道，迁移确认后停止）",
+    "type": "string",
+    "default": "",
+    "_special": "select_provider",
+    "hint": "建议使用千问 OCR 读取文字与位置，并搭配千问小型视觉模型读取装备名称。只影响配卡截图的主读、标题与分区补读，不影响紫卡。模型需要读清标题栏武器名（可能是玩家自定义名，按原文读取，不根据 MOD 或紫卡名称推测官方武器）、已装备 MOD 名称和容量数字、面板行名、箭头两边数值及单位，并按现有短字段和分区提示返回可解析内容。配卡识卡不提供本地 OCR。指定后只用该渠道，取不到不回落（本次识卡失败）；留空：迁移前沿用兼容主渠道的结果（兼容主渠道也是自动挑选时，主读最多同时请求前 4 个渠道、先通过校验的为准，标题补读最多依次尝试前 2 个，面板、MOD 与赋能的分区补读只用第 1 个）；迁移确认后留空即停止识卡。 装备名称读取可通过“配卡装备文字渠道”另选模型；本项继续负责主读文字位置、标题及其它补读。"
+  },
+  "vision_provider_id_scan_equipment": {
+    "description": "配卡装备文字可选渠道（留空=沿用配卡主读）",
+    "type": "string",
+    "default": "",
+    "_special": "select_provider",
+    "hint": "建议使用千问小型视觉模型，与配卡主读的 OCR 渠道配合。只负责配卡装备区的名称、容量数字和面板文字，使用统一装备读取提示词；文字定位由配卡主读负责，MOD和赋能等级由代码读取像素并核对容量关系。可将配卡主读选为专用OCR，本项选为小型视觉模型。留空沿用配卡主读的首个渠道；显式渠道不可用或配置格式异常时不回落其它渠道，也不改变紫卡两路。"
+  },
+  "allow_private_urls": {
+    "description": "允许自填地址指向内网 / 本机（默认关）",
+    "type": "bool",
+    "default": false,
+    "hint": "自填 DE 镜像、社区数据地址、字体直链和资产包镜像默认只接受公网地址，均会做 DNS 解析检查。字体下载的每一跳重定向都检查，自填 DE 镜像和社区地址不跟随重定向。需要访问可信内网服务时才开启。"
+  },
+  "builtin_proxy_dns": {
+    "description": "内置数据源兼容本机代理 Fake-IP（默认关）",
+    "type": "bool",
+    "default": false,
+    "hint": "仅当本机桌面代理使用 198.18.0.0/15 Fake-IP 且内置公开数据源报基准测试网段拒绝时开启；仅对随包匿名 HTTPS 源经本机回环 HTTP/HTTPS 代理放行，不影响自填地址或鉴权请求。"
+  },
+  "riven_market_enabled": {
+    "description": "wr / rm 双站查询 Riven.Market 挂单（默认关）",
+    "type": "bool",
+    "default": false,
+    "hint": "默认关闭，仅查 Warframe.Market。开启后在 wr 与 rm 查询时并行抓取 Riven.Market 公开首页一口价挂单并合并排序，附带 15 秒节流与 5 分钟缓存；保存后立即生效。"
+  },
+  "flaresolverr_enabled": {
+    "description": "启用 CF 浏览器代理兜底（FlareSolverr）",
+    "type": "bool",
+    "default": false,
+    "hint": "Wiki 数据先尝试普通 HTTP 直连；遇到 Cloudflare 拦截或直连失败时，开启此项才使用 FlareSolverr。关闭只禁用浏览器代理，不会停止直连和社区数据更新；各来源仍须通过完整性与新鲜度校验。"
+  },
+  "flaresolverr_urls": {
+    "description": "FlareSolverr 地址（多个用逗号或换行分隔，按顺序试）",
+    "type": "string",
+    "default": "",
+    "hint": "填你的 FlareSolverr 地址，只填主机端口也行（会自动补 /v1）。插件跑在容器里时 127.0.0.1 通常到不了宿主机端口，所以要填容器名或 docker0 网关（172.17.0.1）。留空则用内置默认值。"
+  },
+  "community_data_url": {
+    "description": "社区数据地址（留空 = 本项目公开仓 bot-data）",
+    "type": "string",
+    "default": "",
+    "hint": "Wiki 直连或浏览器代理不可用时，从社区快照获取较新的元素加成、言录使货单、仲裁评级和奸商到访历史。默认依次尝试 GitHub raw、GitHub API 与 CDN，过期副本会继续换源。可填写自建地址，目录下放同名 JSON，格式与公开仓 bot-data 分支一致；填写后只使用自建地址，不回落本项目。"
+  },
+  "asset_auto_download": {
+    "description": "自动下载已登记的资产包",
+    "type": "bool",
+    "default": false,
+    "hint": "缺合格简中双档时后台获取增强字体，开启 Wiki 简介且缺完整资料时后台获取 Wiki 包。关闭后可按需手动安装或离线导入。保存即生效。"
+  },
+  "asset_mirror_base_url": {
+    "description": "资产包 HTTPS 镜像地址",
+    "type": "string",
+    "default": "",
+    "hint": "填写 HTTPS 目录前缀，标签与文件名由随包清单决定。官方源连接失败时可尝试镜像。留空时恢复默认来源。保存即生效。"
+  },
+  "wfhelper_valence": {
+    "description": "元素加成备用来源：WFHelper（第三方，可选）",
+    "type": "bool",
+    "default": false,
+    "hint": "打开后，信条 / 终幕元素加成在抓不到 wiki 源页时，先试第三方站点 WFHelper 的公开接口，再用社区快照。WFHelper 的数据同样来自 wiki 玩家上报，不会更快；适合没装 FlareSolverr、又想多一条通道的用户。它是第三方站点，可用性由对方负责。保存即生效。"
+  },
+  "wiki_intro": {
+    "description": "wiki 简介卡片（战甲 / 武器 / MOD / 资源 / 同伴）",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后 Wiki 查询附中英文结构化简卡。安装完整 Wiki 资产包后，有正文的条目会显示更完整的资料。可点击链接仍以文本另发。"
+  },
+  "wiki_link_source": {
+    "description": "wiki 链接来源",
+    "type": "string",
+    "default": "en",
+    "options": [
+      "en",
+      "huiji"
+    ],
+    "labels": [
+      "英文官方 Wiki",
+      "灰机中文 Wiki"
+    ],
+    "option_message_keys": {
+      "en": "field.wiki_link_source.option.en",
+      "huiji": "field.wiki_link_source.option.huiji"
+    },
+    "hint": "en＝英文 wiki（wiki.warframe.com，Warframe 官方 wiki，维护最及时，默认）；huiji＝灰机中文 wiki。中文显示时卡片内容不变，只换链接；对不上英文页面名时给英文 wiki 站内搜索（不会自动切到灰机）。单次查询末尾加「灰机」可临时用灰机链接（例：wiki 收割赋能 灰机）。英文显示模式始终用英文 wiki。"
+  },
+  "damage_engine_mode": {
+    "description": "伤害计算模式",
+    "type": "string",
+    "default": "simulation",
+    "options": [
+      "simulation"
+    ],
+    "labels": [
+      "独立引擎"
+    ],
+    "subtitles": [
+      "连接独立引擎进行战斗模拟和配卡搜索。"
+    ],
+    "option_message_keys": {
+      "simulation": "field.damage_engine_mode.option.simulation"
+    },
+    "hint": "连接独立引擎，支持战斗模拟、配卡搜索、词条推荐与紫卡评估。"
+  },
+  "damage_engine_url": {
+    "description": "远程引擎地址",
+    "type": "string",
+    "default": "http://127.0.0.1:8788",
+    "hint": "已有兼容服务时，填写 AstrBot 运行环境可访问的自定义地址。使用自定义地址时优先连接远程服务。"
+  },
+  "damage_engine_network_policy": {
+    "description": "引擎网络策略",
+    "type": "string",
+    "default": "public",
+    "options": [
+      "public",
+      "lan"
+    ],
+    "labels": [
+      "公网 / Public",
+      "允许内网 / Allow LAN"
+    ],
+    "subtitles": [
+      "回环或公网 HTTPS。Loopback or public HTTPS.",
+      "也允许内网引擎；使用令牌时需要 HTTPS。Also allows LAN engines. Tokens require HTTPS outside loopback."
+    ],
+    "option_message_keys": {
+      "public": "field.damage_engine_network_policy.option.public",
+      "lan": "field.damage_engine_network_policy.option.lan"
+    },
+    "hint": "默认允许回环和公网 HTTPS。连接内网引擎时选择允许内网。回环之外使用令牌必须启用 HTTPS。"
+  },
+  "damage_engine_portable_port": {
+    "description": "本机引擎端口",
+    "type": "int",
+    "default": 0,
+    "hint": "填写一个空闲端口（例如 8765），保存后即可下载并部署本机引擎。"
+  },
+  "damage_engine_portable_bundle_sha256": {
+    "description": "手动导入包 SHA-256（选填）",
+    "type": "string",
+    "default": "",
+    "hint": "仅在插件数据目录的 damage-engine/ 手动放入 portable-runtime.zip 时填写。自动下载时按发布校验值核对。"
+  },
+  "damage_engine_token": {
+    "description": "远程引擎令牌（选填）",
+    "secret": true,
+    "type": "string",
+    "default": "",
+    "hint": "服务启用了 Bearer 令牌时填写。"
+  },
+  "riven_sale_sheet_url": {
+    "description": "紫卡出售参考网址",
+    "type": "string",
+    "default": "https://cdn.jsdelivr.net/gh/skyti1437/Warframe-SDJK-Bot@bot-data/riven_sale.json",
+    "hint": "默认从效价同仓读取每周快照。可换成同结构 CSV 或 JSON 网址。自建源使用 weapon、positive、negative 和可选 notes 字段，JSON 可把行列表放在 weapons 下。更换后查询即生效。"
+  },
+  "scan_detail_mode": {
+    "description": "识卡伤害详情什么时候算",
+    "type": "string",
+    "default": "auto",
+    "options": [
+      "auto",
+      "lazy",
+      "eager"
+    ],
+    "labels": [
+      "按平台自动选择",
+      "按需查看",
+      "直接显示"
+    ],
+    "subtitles": [
+      "支持按钮时按需计算，其余情况随回复计算。",
+      "先显示识别结果，可用按钮或指令计算详情。",
+      "配装通过核验后随回复计算。"
+    ],
+    "option_message_keys": {
+      "auto": "field.scan_detail_mode.option.auto",
+      "lazy": "field.scan_detail_mode.option.lazy",
+      "eager": "field.scan_detail_mode.option.eager"
+    },
+    "hint": "首张识卡只显示识别结果与面板核验。开启识卡伤害且引擎就绪后，按所选方式提供独立引擎计算的伤害详情。"
+  },
+  "scan_cooldown": {
+    "description": "识图冷却秒数（同一人两次识图的最小间隔，配卡「识卡」与紫卡截图共用此设置；迁移确认后两类分别计时，0=不限制）",
+    "type": "int",
+    "default": 15,
+    "hint": "识卡每次都会调用你配置的多模态模型（通常按量计费）。冷却用于防止被群友连点刷爆额度与 CPU；设 0 关闭限制。"
+  },
+  "scan_max_concurrent": {
+    "description": "识图全局并发上限（配卡识卡与紫卡截图共享，0=不限制合计数量）",
+    "type": "int",
+    "default": 3,
+    "hint": "配卡识卡最多同时跑 3 张，另外可排队等待 3 张。并发还要遵守此处的共享上限。"
+  },
+  "panel_platforms": {
+    "description": "控制台：显示哪些聊天平台的设置",
+    "type": "list",
+    "default": [],
+    "hint": "留空 = 按 AstrBot 里已启用的聊天平台自动判断；只影响本插件控制台设置页显示哪些平台相关的设置，不影响机器人本身。可在控制台设置页顶部切换自动 / 手动。"
+  },
+  "vision_routes_isolated": {
+    "description": "视觉任务使用独立渠道（由主动迁移确认流程开启）",
+    "type": "bool",
+    "default": false,
+    "hint": "默认保留旧兼容行为，后台主动预览并确认后才复制留空专用项并开启隔离。开启后紫卡与识卡不再继承兼容主渠道，未配置则停止；显式窄读失效不回落。旧兼容值保留可回滚。机器总并发预算仍共享。"
+  }
+}

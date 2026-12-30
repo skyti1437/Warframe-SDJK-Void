@@ -1,0 +1,42 @@
+{
+  "views": {
+    "00-sdjk": {
+      "title": "SDJK · 虚空运维面板",
+      "description": "检查数据来源、导入卡片样式并分别管理定时更新和推送"
+    },
+    "expedition": {
+      "title": "遗物远征",
+      "description": "按目标、人数与光体预算规划遗物路线"
+    },
+    "fissure-watch": {
+      "title": "裂隙与蹲点",
+      "description": "筛选裂隙、刷新列表并确认订阅"
+    },
+    "loadout-compare": {
+      "title": "配卡对比",
+      "description": "按相同条件比较两套配卡的数值"
+    },
+    "loadout-studio": {
+      "title": "配装试算",
+      "description": "调整配装、紫卡和靶标后重新试算"
+    },
+    "query-board": {
+      "title": "查询卡",
+      "description": "筛选查询结果、翻页并核对最新货单"
+    },
+    "player-tools": {
+      "title": "掉落、清单与今日",
+      "description": "查询掉落，勾选清单并按时间安排今天的任务"
+    },
+    "collection": {
+      "title": "缺件与精通",
+      "description": "记录装备缺件与精通进度"
+    }
+  },
+  "pages": {
+    "sdjk": {
+      "title": "SDJK · 虚空运维面板",
+      "description": "检查数据来源、导入卡片样式并分别管理定时更新和推送"
+    }
+  }
+}

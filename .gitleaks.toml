@@ -1,0 +1,22 @@
+# 沿用默认的凭据规则，同时检查开发机用户目录。
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "local-user-path"
+description = "本机用户目录泄露"
+# macOS 用户根目录按大小写匹配，避免误报网页地址。
+regex = '''(?i)[a-z]:[/\\]{1,2}(users|home)[/\\][a-z0-9._-]+|/(home|root)/[a-z0-9._-]+|(?-i:/Users/)[a-z0-9._-]+'''
+
+# v1.2.9 发布历史中的脱敏测试使用保留域名，只豁免该提交里的这一条模拟值。
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "v1.2.9 异常详情脱敏测试的保留域名夹具"
+condition = "AND"
+commits = ["b8855f154c2332b5e04549e86cbfa14f4d7442bb"]
+paths = ['''^tests/test_vision_compare\.py$''']
+regexTarget = "secret"
+regexes = ['''^api_key=SECRET$''']

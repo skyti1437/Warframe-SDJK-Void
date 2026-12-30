@@ -1,0 +1,97 @@
+{
+  "plugin_id": "astrbot_plugin_sdjk_void",
+  "author": "skyti1437",
+  "brand": "SDJK · 虚空",
+  "display_names": {"en": "SDJK VOID", "tc": "SDJK · 虛空"},
+  "card_brand": "SDJK VOID",
+  "log_prefix": "sdjk-void",
+  "repository": "https://github.com/skyti1437/Warframe-SDJK-Void",
+  "icon_credit": "SDJK · Lua",
+  "shell": "ui_modern",
+  "prefixes": [],
+  "default_skin": "void",
+  "layout_setting": "lab_card_layout",
+  "views": [
+    {
+      "name": "00-sdjk",
+      "target": "plugin_page",
+      "title": "SDJK · 虚空运维面板"
+    },
+    {
+      "name": "expedition",
+      "target": "plugin_page",
+      "title": "遗物远征"
+    },
+    {
+      "name": "fissure-watch",
+      "target": "chat_message",
+      "version": 1,
+      "title": "裂隙与蹲点",
+      "actions": [
+        "fissure_filter",
+        "fissure_refresh",
+        "fissure_confirm"
+      ]
+    },
+    {
+      "name": "loadout-compare",
+      "target": "chat_workbench",
+      "version": 1,
+      "title": "配卡对比",
+      "actions": [
+        "loadout_compare",
+        "loadout_explain",
+        "loadout_cancel"
+      ]
+    },
+    {
+      "name": "loadout-studio",
+      "target": "chat_message",
+      "version": 1,
+      "title": "配装试算",
+      "actions": [
+        "studio_compare",
+        "studio_explain",
+        "studio_cancel"
+      ]
+    },
+    {
+      "name": "query-board",
+      "target": "chat_message",
+      "version": 1,
+      "title": "查询卡",
+      "actions": [
+        "query_refresh",
+        "query_page"
+      ]
+    },
+    {
+      "name": "player-tools",
+      "target": "chat_message",
+      "version": 1,
+      "title": "掉落、清单与今日",
+      "actions": [
+        "drops_query",
+        "checklist_set",
+        "checklist_sync",
+        "checklist_visibility",
+        "today_refresh"
+      ]
+    },
+    {
+      "name": "collection",
+      "target": "chat_message",
+      "version": 1,
+      "title": "缺件与精通",
+      "actions": [
+        "collection_edit",
+        "collection_sync",
+        "collection_lookup"
+      ]
+    }
+  ],
+  "config_aliases": {
+    "lab_proxy_dns": "builtin_proxy_dns",
+    "lab_riven_market": "riven_market_enabled"
+  }
+}

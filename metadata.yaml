@@ -1,0 +1,85 @@
+name: astrbot_plugin_sdjk_void
+display_name: SDJK · 虚空
+short_desc: Warframe 查询与配装试算，内置四种卡片排版和 WebChat 交互视图
+desc: SDJK · 虚空 · 共 **66 个主指令**。在 WebChat 里筛选行情、试算配装、规划遗物远征和管理个人进度。普通聊天可用图片或文字，发送「帮助」或 wfhelp 开始。定时更新与订阅推送默认关闭，QQ 官方机器人仅被动回复。伤害计算需连接独立引擎。
+version: v1.6.0
+author: skyti1437
+repo: https://github.com/skyti1437/Warframe-SDJK-Void
+astrbot_version: '>=4.30.0,<5'
+support_platforms:
+- webchat
+- aiocqhttp
+- qq_official
+- qq_official_webhook
+- telegram
+- discord
+- slack
+- kook
+social_link: https://github.com/skyti1437/Warframe-SDJK-Void
+tags:
+- warframe
+- game
+- query
+- market
+- push
+category: game
+views:
+- name: 00-sdjk
+  target: plugin_page
+  title: SDJK · 虚空运维面板
+- name: expedition
+  target: plugin_page
+  title: 遗物远征
+- name: fissure-watch
+  target: chat_message
+  version: 1
+  title: 裂隙与蹲点
+  actions:
+  - astrbot_plugin_sdjk_void:fissure_filter
+  - astrbot_plugin_sdjk_void:fissure_refresh
+  - astrbot_plugin_sdjk_void:fissure_confirm
+- name: loadout-compare
+  target: chat_workbench
+  version: 1
+  title: 配卡对比
+  actions:
+  - astrbot_plugin_sdjk_void:loadout_compare
+  - astrbot_plugin_sdjk_void:loadout_explain
+  - astrbot_plugin_sdjk_void:loadout_cancel
+- name: loadout-studio
+  target: chat_message
+  version: 1
+  title: 配装试算
+  actions:
+  - astrbot_plugin_sdjk_void:studio_compare
+  - astrbot_plugin_sdjk_void:studio_explain
+  - astrbot_plugin_sdjk_void:studio_cancel
+- name: query-board
+  target: chat_message
+  version: 1
+  title: 查询卡
+  actions:
+  - astrbot_plugin_sdjk_void:query_refresh
+  - astrbot_plugin_sdjk_void:query_page
+- name: player-tools
+  target: chat_message
+  version: 1
+  title: 掉落、清单与今日
+  actions:
+  - astrbot_plugin_sdjk_void:drops_query
+  - astrbot_plugin_sdjk_void:checklist_set
+  - astrbot_plugin_sdjk_void:checklist_sync
+  - astrbot_plugin_sdjk_void:checklist_visibility
+  - astrbot_plugin_sdjk_void:today_refresh
+- name: collection
+  target: chat_message
+  version: 1
+  title: 缺件与精通
+  actions:
+  - astrbot_plugin_sdjk_void:collection_edit
+  - astrbot_plugin_sdjk_void:collection_sync
+  - astrbot_plugin_sdjk_void:collection_lookup
+links:
+  homepage: https://github.com/skyti1437/Warframe-SDJK-Void
+  issues: https://github.com/skyti1437/Warframe-SDJK-Void/issues
+changelog_url: https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/CHANGELOG.md

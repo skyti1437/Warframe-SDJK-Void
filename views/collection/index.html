@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>SDJK Void · 缺件与精通</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+  <p id="notice" role="status">正在打开个人记录…</p>
+  <article id="live" hidden>
+    <nav id="tabs">
+      <div class="strip">
+        <button id="foundry" data-t="缺件清单|缺件清單|Prime parts"></button>
+        <button id="mastery" data-t="精通进度|精通進度|Mastery"></button>
+      </div>
+      <button id="sync" data-t="同步|同步|Sync"></button>
+    </nav>
+    <header>
+      <svg class="art" viewBox="0 0 248 132" fill="none" aria-hidden="true">
+        <g stroke="currentColor">
+          <path d="M16 130 126 0l115 118L135 23 16 130ZM48 130 139 3l108 119M70 123l70-105 92 90M103 128 163 3l64 110Z"/>
+          <circle cx="162" cy="64" r="56"/><circle cx="162" cy="64" r="80" stroke-dasharray="2 5"/>
+          <path d="M90 8l97 120m-76-15L225 12M78 5l130 113"/>
+        </g>
+        <g fill="#f5d897"><circle cx="118" cy="28" r="2.5"/><circle cx="76" cy="80" r="2"/><circle cx="200" cy="34" r="2"/></g>
+      </svg>
+      <div>
+        <div id="eyebrow"></div>
+        <h1 id="title"></h1>
+        <p id="sub"></p>
+      </div>
+      <div id="gauge"><span id="ratio"></span></div>
+    </header>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="browse">
+      <div class="search">
+        <input type="search" id="search" maxlength="80" spellcheck="false" autocomplete="off">
+        <select id="types"></select>
+      </div>
+      <div id="filters" class="strip"></div>
+      <div class="spread">
+        <h2 id="count"></h2>
+        <button class="link" id="clear" data-t="清空筛选|清空篩選|Clear filters"></button>
+      </div>
+      <div class="panel" id="list"></div>
+      <nav id="paging" class="spread">
+        <button id="prev" data-t="上一页|上一頁|Previous"></button>
+        <span id="page"></span>
+        <button id="next" data-t="下一页|下一頁|Next"></button>
+      </nav>
+    </section>
+    <section id="item" hidden>
+      <nav class="spread">
+        <button class="link" id="back"></button>
+        <button class="link" id="track"></button>
+      </nav>
+      <div id="context" class="hint" hidden></div>
+      <div id="parts"></div>
+      <section id="level" class="panel" hidden></section>
+      <section id="related" hidden></section>
+    </section>
+    <div class="manual" id="manual" hidden>
+      <label for="command" data-t="手动复制|手動複製|Copy manually"></label>
+      <button type="button" data-select data-t="全选|全選|Select all"></button>
+      <button type="button" data-close data-t="收起|收起|Close"></button>
+      <input id="command" readonly>
+    </div>
+    <footer id="note"></footer>
+  </article>
+</main>
+</body>
+</html>

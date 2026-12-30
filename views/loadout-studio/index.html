@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>SDJK Void · 配装试算</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<main id="studio">
+  <div id="notice" role="status">正在读取配装…</div>
+  <section id="live" hidden>
+    <header class="hero">
+      <svg class="orbit" viewBox="0 0 196 124" fill="none" aria-hidden="true">
+        <g stroke="currentColor"><circle cx="109" cy="59" r="53"/><circle cx="109" cy="59" r="39" stroke-dasharray="2 4"/>
+        <path d="M43 59h132M109-5v131M76 92l66-66M76 26l66 66" opacity=".55"/>
+        <ellipse cx="109" cy="59" rx="103" ry="25" transform="rotate(-23 109 59)"/>
+        <path d="m109 35 15 24-15 24-15-24z" fill="currentColor" fill-opacity=".26"/>
+        </g><circle cx="109" cy="59" r="4" fill="currentColor"/><circle cx="158" cy="38" r="3" fill="#ffd490"/>
+      </svg>
+      <div class="brand">SDJK VOID · <span id="version"></span></div>
+      <div class="line"><h1 id="weapon"></h1><button id="changeWeapon" data-t="换武器|換武器|Weapon"></button></div>
+      <div class="subtitle" id="summary"></div>
+    </header>
+    <p id="entryNotice" hidden></p>
+    <p id="castNotice" role="status" hidden></p>
+    <fieldset id="editor">
+      <section class="panel metrics" aria-live="polite">
+        <div class="line"><b id="windowLabel" data-t="窗口 DPS|視窗 DPS|Window DPS"></b><span id="resultState"></span></div>
+        <div id="comparison"></div>
+        <section id="compression" hidden></section>
+        <section id="chipflip" hidden></section>
+        <section id="tickResults" hidden></section>
+        <details id="details"><summary data-t="伤害明细与目标防御|傷害明細與目標防禦|Damage and defenses"></summary>
+          <div id="numbers"></div><div id="defense"></div>
+          <div id="poolRules" hidden></div>
+        </details>
+      </section>
+      <section id="picker" class="panel" hidden>
+        <div class="line"><h2 id="pickerTitle"></h2><button id="back" data-t="返回|返回|Back"></button></div>
+        <div id="catalogScopes" role="group" hidden></div>
+        <div class="search" role="search">
+          <select id="pickerField" hidden></select>
+          <input id="search" type="search" autocomplete="off" maxlength="96">
+        </div>
+        <div id="filters" class="chips"></div>
+        <div id="guideInfo" hidden>
+          <span id="guideHelp"></span>
+          <label><input id="showIds" type="checkbox"><span data-t="显示 ID|顯示 ID|Show IDs"></span></label>
+        </div>
+        <div class="line"><span id="count" role="status"></span>
+          <div class="toolbar">
+            <button type="button" id="slotRiven" class="violet" hidden></button>
+            <button id="unequip" data-t="清空此槽|清空此槽|Unequip"></button>
+          </div>
+        </div>
+        <button type="button" id="advancedHits" hidden></button>
+        <div id="choices" tabindex="-1"></div>
+      </section>
+      <section id="rivenEditor" class="panel" hidden>
+        <div class="line"><h2 id="rivenTitle"></h2><button id="rivenBack" type="button" data-t="返回|返回|Back"></button></div>
+        <div id="rivenSources" class="chips"></div>
+        <div id="rivenInput"></div>
+        <label id="replaceLabel" for="rivenTarget" data-t="选择要替换的普通 MOD 或空槽|選擇要替換的一般 MOD 或空欄|Choose a mod to replace or an empty slot"></label>
+        <select id="rivenTarget"></select>
+        <div id="rivenOutgoing" hidden></div>
+        <small role="status" id="rivenMessage"></small>
+        <div class="toolbar">
+          <button id="rivenApply" type="button" class="primary"></button>
+          <button id="rivenRemove" type="button" hidden></button>
+        </div>
+      </section>
+      <div id="workspace">
+        <section id="formation" class="panel" hidden>
+          <div class="line">
+            <h2 data-t="群体试算|群體試算|Group test"></h2>
+            <span class="formationSource">WFSim</span>
+            <select id="formationLayout" aria-label="WFSim" dir="auto"></select>
+          </div>
+          <div id="formationBody" hidden>
+            <div id="formationControls" class="fields"></div>
+            <small id="formationCondition"></small>
+            <div id="formationOutput" aria-live="polite"></div>
+            <details class="advanced">
+              <summary data-t="靶场和计算条件|靶場和計算條件|Test conditions"></summary>
+              <p class="trail" id="formationRules"></p>
+            </details>
+          </div>
+        </section>
+        <details id="scene" class="panel">
+          <summary><span data-t="模式与场景|模式與場景|Mode and scenario"></span><small id="modeHint"></small></summary>
+          <div class="line compact"><b id="enemy"></b><button id="changeEnemy" data-t="换敌人|換敵人|Target"></button></div>
+          <div id="baseFields" class="fields"></div>
+          <section id="backbeat" hidden>
+            <div class="line">
+              <b data-t="显赫独奏|顯赫獨奏|Exalted Solo"></b>
+              <strong id="fuelCount"></strong>
+            </div>
+            <div id="fuelBar" aria-hidden="true"></div>
+            <div class="chips" id="fuelChanges"></div>
+            <div class="fields" id="fuelSettings"></div>
+            <p id="fuelNote" aria-live="polite"></p>
+          </section>
+          <section id="transitions" hidden>
+            <div class="fields" id="transitionFields"></div>
+            <p id="transitionNote" aria-live="polite"></p>
+          </section>
+          <div class="chips" id="toggles"></div>
+          <details class="advanced" id="terminal" hidden>
+            <summary data-t="灵化末端爆炸|靈化末端爆炸|Terminal explosion"></summary>
+            <div id="terminalFields" class="fields"></div>
+            <p class="trail" data-t="爆点偏移指引爆点与目标的距离。0 米为中心命中，超过半径时只算直击。|爆點偏移指引爆點與目標的距離。0 公尺為中心命中，超出半徑時只計直擊。|Set the distance from the explosion to the target. Zero means a central hit. Outside the radius, only the direct hit counts."></p>
+            <p class="trail" data-t="第四阶第三项的范围增伤待实测。此选项仅影响装了该进化的配装。|第四階第三項的範圍增傷待實測。此選項僅影響裝備該進化的配置。|The radial bonus from evolution IV-3 is unconfirmed. This choice only affects builds with that evolution."></p>
+          </details>
+          <details class="advanced" id="frameState" hidden>
+            <summary data-t="战甲状态|戰甲狀態|Warframe state"></summary>
+            <div id="frameFields" class="fields"></div>
+            <div id="frameFlags" class="chips"></div>
+            <p class="trail" data-t="两套配装共用。留空沿用引擎默认值，手动设置的赋能层数优先。|兩套配裝共用。留空沿用引擎預設值，手動設定的賦能層數優先。|Shared by both builds. Leave blank for engine defaults. Explicit Arcane stacks take priority."></p>
+          </details>
+          <details class="advanced"><summary data-t="高级条件|進階條件|More conditions"></summary>
+            <div id="advancedFields" class="fields"></div><div class="chips" id="extraToggles"></div>
+          </details>
+        </details>
+        <section class="panel loadout">
+          <div class="line"><div id="sides" class="chips"><button id="a">A</button><button id="b">B</button></div>
+            <div class="toolbar"><button class="subtle" id="copySide"></button><button class="subtle" id="reset" data-t="还原|還原|Reset"></button></div>
+          </div>
+          <section id="bonus"></section>
+          <details id="weaponPanel" hidden>
+            <summary>
+              <span data-t="武器面板|武器面板|Weapon stats"></span>
+              <span id="panelSide"></span>
+              <span id="panelSummary"></span>
+            </summary>
+            <div class="panelTools">
+              <span id="panelWeapon"></span>
+              <span id="panelMode"></span>
+              <select id="panelModeChoice" hidden></select>
+              <button type="button" class="subtle" id="panelCompare" aria-pressed="false" hidden></button>
+            </div>
+            <div id="panelValues"></div>
+            <p id="panelNote"></p>
+          </details>
+          <section id="innateCard" hidden></section>
+          <div class="line compact modHeading">
+            <h2 data-t="普通 MOD|一般 MOD|Mods"></h2><small id="capacity"></small>
+            <button id="tryRiven" type="button" class="violet subtle" hidden></button>
+            <button id="allEffects" type="button" class="subtle" aria-controls="mods special" aria-expanded="false" hidden></button>
+          </div>
+          <div id="rivenSummary" role="status" hidden></div>
+          <p id="effectNote" class="muted" data-t="卡面含条件加成，部分效果未计入试算。|卡面含條件加成，部分效果未納入試算。|Card text includes conditional bonuses. Some effects may be unmodelled." hidden></p>
+          <div id="mods" class="grid"></div>
+          <div class="line compact"><h2 data-t="专用槽位|專用槽位|Special slots"></h2><small id="specialHint"></small></div>
+          <div id="special" class="grid"></div>
+          <div id="arcStates"></div>
+          <div id="evo" class="fields"></div>
+          <section id="tickRules" hidden>
+            <div class="line">
+              <h2 data-t="异常每跳 · M58|異常每跳 · M58|Status ticks · M58"></h2>
+              <button id="toggleTicks" type="button" aria-pressed="false" aria-describedby="tickHint"></button>
+            </div>
+            <p id="tickHint" class="muted" data-t="只改当前配装的火焰、毒素和切割。复制 A 到 B 后单独切换，复算可看每种伤害的差值。|只改目前配置的火焰、毒素和切割。複製 A 到 B 後單獨切換，再重算各類傷害的差值。|Changes Heat, Toxin and Bleed on this side only. Copy A to B, switch one side and compare."></p>
+          </section>
+          <section id="radialRules" hidden>
+            <div class="line">
+              <h2 data-t="电击与毒气计时|電擊與毒氣計時|Electricity and Gas timing"></h2>
+              <button id="toggleRadial" type="button" aria-pressed="false" aria-describedby="radialHint"></button>
+            </div>
+            <p id="radialHint" class="muted" data-t="试验 · 电击和毒气各自每秒结算。计时到期后，下次触发立即跳伤。只影响当前一侧。模型用可能触发的命中续时，低触发率下可能低估跳伤。|試驗 · 電擊和毒氣各自每秒結算。計時到期後，下次觸發立即跳傷。只影響目前這側。模型用可能觸發的命中續時，低觸發率下可能低估跳傷。|Experimental · Electricity and Gas each tick once per second. After expiry the next proc ticks immediately. This side only. Any possible proc keeps the clock active, which may undercount ticks at low status chance."></p>
+          </section>
+          <p class="muted" id="advice"></p>
+        </section>
+      </div>
+    </fieldset>
+    <div id="warnings"></div>
+    <p id="status" role="status"></p>
+    <footer id="actions">
+      <button class="primary" id="run" data-t="复算 A / B|重算 A / B|Compare A / B"></button>
+      <button id="explain" data-t="解释差异|說明差異|Explain changes"></button>
+      <button id="cancel" hidden data-t="取消解释|取消說明|Stop explanation"></button>
+    </footer>
+    <small id="scope" data-t="仅在当前对话试算，不修改游戏配装|僅在目前對話試算，不修改遊戲配裝|Simulation only. Your in-game builds stay unchanged."></small>
+  </section>
+</main>
+</body>
+</html>
