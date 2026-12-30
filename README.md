@@ -1,8 +1,87 @@
 # SDJK 虚空 · Warframe 聊天助手 v1.6.0
 
-**简体中文** · [English](https://github.com/skyti1437/Warframe-SDJK-Void/blob/main/README.en.md) · [更新日志](https://github.com/skyti1437/Warframe-SDJK-Void/blob/main/CHANGELOG.md) · [反馈问题](https://github.com/skyti1437/Warframe-SDJK-Void/issues)
+**简体中文** · [English](https://github.com/skyti1437/Warframe-SDJK-Void/blob/main/README.en.md) · [更新日志](https://github.com/skyti1437/Warframe-SDJK-Void/blob/main/CHANGELOG.md) · [反馈问题](https://github.com/skyti1437/Warframe-SDJK-Void/issues) · [项目仓库](#版本选择与项目仓库) · [安装](#安装与升级)
 
-在 WebChat 里查完价格，直接筛选卖家。打开配装，改动紫卡后再试算。换到 QQ 群，原来的指令照常发，回复会用虚空卡片或文字。只想换图片排版的用户，也可以在支持皮肤的现有插件里单独装一套卡片。
+**面向 Warframe 国际服玩家的 AstrBot 聊天助手。** 在 QQ、Telegram、Discord 等平台查裂隙、仲裁和周常轮换，找遗物和部件，比较市场价格。还可以分析紫卡、识别配卡截图、计算伤害，或订阅感兴趣的任务。
+
+**虚空版**使用虚空卡片和独立运维面板。在 WebChat 里可以接着筛选卖家、试算配装、规划遗物远征和记录缺件。
+
+共 **66 个主指令**。先发 `帮助` 或 `wfhelp`，查看当前会话可用的指令。
+
+## 虚空运维面板
+
+在 AstrBot「扩展功能」打开「虚空运维面板」。拖动月球、缩放星图，点任务节点查指令。关闭 3D 后，平面星图仍可用。面板截图使用模拟数据。
+
+![虚空运维面板中的 3D 月球、任务节点和指令索引](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/console-zh.png)
+
+点「快捷轮盘」，用方向键选择工具，按 Esc 退出。点「外观」可先用样卡试色，保存后再用于聊天回复。
+
+| 快捷轮盘 · 直达常用工具 | 外观 · 用遗物卡预览配色 |
+| --- | --- |
+| ![快捷轮盘的六个入口，包括指令速查、任务回放和外观预览](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/controls-zh.png) | ![虚空卡片配色与遗物样卡预览](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/appearance-zh.png) |
+
+## 聊天效果
+
+以下卡片由本版插件使用模拟数据生成，价格、倒计时、卖家名和伤害数值仅供演示。
+
+| 钢铁之路裂隙 · `裂隙 钢铁` | 世界时效 · `时效` |
+| --- | --- |
+| ![按纪元查看任务、节点、派系和剩余时间](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/fissures-zh.png) | ![开放世界昼夜和日常、周常倒计时](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/timers-zh.png) |
+
+## 版本选择与项目仓库
+
+**两款插件共用指令，在同一个 AstrBot 实例里选一款启用。** 想保留原来的运维面板，只换聊天图片，可以直接装皮肤。
+
+| 仓库 | 什么时候需要 |
+| --- | --- |
+| [经典版 · 奥罗金](https://github.com/skyti1437/Warframe-SDJK-Bot) · [下载插件](https://github.com/skyti1437/Warframe-SDJK-Bot/releases) | 沿用原插件和订阅，使用奥罗金卡片、经典运维面板、裂隙筛选与配卡对比 |
+| [虚空版](https://github.com/skyti1437/Warframe-SDJK-Void) · [下载插件](https://github.com/skyti1437/Warframe-SDJK-Void/releases) | 使用虚空控制台，在 WebChat 筛选卖家、试算配装、规划遗物远征和管理个人进度 |
+| [语言、字体与 Wiki 资料](https://github.com/skyti1437/Warframe-SDJK-Assets) · [下载资源](https://github.com/skyti1437/Warframe-SDJK-Assets/releases) | 简中和英文已内置。需要繁中、增强字体或 Wiki 长文时，按面板提示选择资源包 |
+| [卡片皮肤与界面工坊](https://github.com/skyti1437/Warframe-SDJK-Skins) | 下载星图、虚空、分色皮肤，或跟随教程制作卡片、交互视图和面板。虚空版已内置这三套皮肤 |
+| [独立伤害引擎](https://github.com/skyti1437/warframe-damage-engine) | 两版可连接同一套服务，用于伤害计算、配卡和词条推荐。查裂隙、遗物和市场无需安装引擎 |
+
+## 常用指令
+
+| 想查什么 | 可以直接发送 | 回复里有什么 |
+| --- | --- | --- |
+| 世界时效与任务 | `时效`、`裂隙 钢铁`、`仲裁`、`突击` | 开放世界昼夜、裂隙纪元与派系、仲裁评级、剩余时间 |
+| 周常与商店 | `本周灵化`、`奸商`、`钢精`、`娜塔喀萨` | 轮换武器、商人到访、可兑换物品和所需材料 |
+| 遗物与掉落 | `遗物 前纪 A1`、`部件 Wisp Prime 系统`、`掉落 重锤射击` | 看一颗遗物能开什么，反查部件来自哪颗遗物，查 MOD 获取地点 |
+| 组队刷取 | `远征 伏特P 4人 2轮 200光体`、`金垃圾` | 按目标、人数与光体预算排开核桃顺序，比较杜卡德价值 |
+| 市场与拍卖 | `wm 膛线`、`趋势 膛线`、`wr 绝路`、`xh 赤毒海克` | 在售单、成交走势、紫卡和玄骸武器拍卖 |
+| 紫卡与配装 | `倾向 绝路Prime`、`词条范围 绝路Prime 3+1-`、`伤害 卡拉克`、`配卡推荐 凤殁` | 查倾向和词条范围，计算武器伤害，对比配装 |
+| 截图识别 | 随配卡截图发 `识卡`，核对后发 `识卡伤害` | 逐槽检查识别的 MOD 和等级，再按这套配装计算伤害 |
+| 个人进度 | `清单`、`缺件 伏特P`、`精通 伏特P`、`今日 40分钟` | 记录完成情况、缺件和精通，按可用时间安排任务 |
+| 百科与翻译 | `wiki 膛线`、`翻译 膛线` | 查 Wiki 条目、核对中英文物品名 |
+| 订阅提醒 | `蹲 帮助`、`蹲 裂隙 钢铁 生存 1小时` | 在允许主动推送的会话中，等指定任务出现时提醒 |
+
+伤害计算、配卡推荐和词条推荐需要管理员接入独立引擎。识卡还要配置图片识别。可用指令和推送权限取决于管理员设置与聊天平台。
+
+若群里要求唤醒机器人，先 @ 它。QQ 官方群的帮助按钮会把指令填入输入框，确认发送后才执行。
+
+消息末尾加 `-w` 看文字、`-t` 看图片、`-2` 翻到第 2 页。`裂隙 -en` 只改变本次回复。`fissures -cn` 仍会用简中回答。输入和回复可以使用不同语言。
+
+## 市场查价与成交走势
+
+买之前，先看在线卖家的在售单，再对照最近的成交中位价和成交量。挂单价可能与成交价不同。
+
+| 市场在售单 · `wm 膛线` | 成交走势 · `趋势 膛线` |
+| --- | --- |
+| ![膛线的在售价格、数量和卖家在线状态](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/wm-zh.png) | ![膛线的成交中位价和成交量](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/trend-zh.png) |
+
+## 任务查询、紫卡与配装
+
+| 遗物奖励 · `遗物 前纪 A1` | 当前仲裁 · `仲裁` |
+| --- | --- |
+| ![前纪 A1 的奖励稀有度、杜卡德与参考价](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/relic-zh.png) | ![当前节点、任务类型、评级与下一场预告](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/arbitration-zh.png) |
+
+想核对词条，可以发 `紫卡分析 绝路Prime 暴击225 暴伤178 负变焦36`。想看自己的配装伤害，随截图发 `识卡`，确认各槽位后，在同一会话发 `识卡伤害`。
+
+| 紫卡分析 · `紫卡分析` | 配卡识别与伤害 · `识卡 → 识卡伤害` |
+| --- | --- |
+| ![绝路 Prime 的暴击、暴伤与负变焦词条在各自区间中的位置](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/analysis-zh.png) | ![卡拉克配装的靶标条件、膛线等级和 30 秒平均伤害输出](https://raw.githubusercontent.com/skyti1437/Warframe-SDJK-Void/main/assets/readme/scandamage-zh.png) |
+
+## 作战计划与周商店
 
 | 今晚只有 40 分钟 | 这周值不值得换 |
 | --- | --- |
@@ -11,22 +90,7 @@
 
 计划图使用模拟进度。商店图取自 2026 年 12 月 28 日的社区记录，实际货单请以游戏内为准。
 
-## 在聊天里试一遍
-
-先发 `wfhelp` 或 `帮助`。共 **66 个主指令**，帮助卡只列本会话可用的指令。若群里要求唤醒机器人，先 @ 它。QQ 官方群的帮助按钮会先把指令填进输入框，确认发送后才执行。
-
-| 想做什么 | 可以直接发送 | 怎么看下一步 |
-| --- | --- | --- |
-| 看还有多久 | `时效`、`裂隙 钢铁 生存` | 查分区倒计时，再按任务、纪元或钢铁之路筛选 |
-| 凑齐一件装备 | `缺件 电男P`、`部件 Wisp Prime 系统` | 手动记录缺件，再查对应遗物 |
-| 和队友开遗物 | `远征 刀哥 4人 6轮 300光体` | 按人数、轮次和预算安排精炼顺序 |
-| 找 MOD | `掉落 重锤射击`、`wm 膛线` | 对照掉落地点和市场挂单。挂单价与实际成交价可能不同 |
-| 看紫卡 | `wr 绝路`、`词条范围 绝路Prime 3+1-` | 先对照同武器挂单，再看词条上下限 |
-| 收尾 | `清单`、`精通` | 手动更新已完成项目，方便下次接着查 |
-
 **计划只读你的记录。** 可用时间为 5～180 分钟，耗时是估算值，完成后需自行勾选。群里默认只给公共建议。发 `今日 30分钟 我的 缺件` 会向当前会话展示所选目标和缺件。想保密可转私聊，私聊加 `公共` 可排除个人记录。插件不读取游戏账号或库存。
-
-消息末尾加 `-w` 看文字、`-t` 看图片、`-2` 翻到第 2 页。`裂隙 -en` 只改变本次回复。`fissures -cn` 仍会用简中回答。输入和回复可以使用不同语言。
 
 ## 从查询接着操作
 
