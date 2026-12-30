@@ -2,6 +2,13 @@
 
 [简体中文](https://github.com/skyti1437/Warframe-SDJK-Void/blob/main/CHANGELOG.md) · **English**
 
+## v1.6.1
+
+- Fixed a restriction that blocked alerts and daily briefings for official QQ bots, including webhook connections. Authorized groups can now create, renew and receive alerts.
+- Upgrades preserve your notification switches and saved subscriptions. New installs still default to notifications off. Enable authorized notifications, reload the plugin, enable notifications in the target group and ask its owner to allow the bot to initiate messages. Review existing schedules if both switches were already on.
+- If AstrBot has not recognized the QQ group after a restart, the panel asks you to mention the bot with `wfhelp` in the group. A pending briefing is not marked as sent.
+- If an adapter explicitly disallows proactive delivery, saved alerts stay available to view or cancel without attempting delivery.
+
 ## v1.6.0
 
 **Continue a query in WebChat without retyping the command.**
